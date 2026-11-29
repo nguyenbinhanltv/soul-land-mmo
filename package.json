@@ -37,7 +37,12 @@
     "audio:validate": "node tools/sfx/validate.mjs",
     "audio:preview": "node tools/sfx/preview.mjs",
     "audio:sfx": "node tools/sfx/process-sfx.mjs",
-    "audio:preview-sfx": "node tools/sfx/preview-sfx.mjs"
+    "audio:preview-sfx": "node tools/sfx/preview-sfx.mjs",
+    "ext:assetcat": "node tools/external/run.mjs assetcat",
+    "ext:spritefx": "node tools/external/run.mjs spritefx",
+    "ext:forge": "node tools/external/run.mjs forge",
+    "ext:spine": "node tools/external/run.mjs spine",
+    "ext:pixelfx": "node tools/external/run.mjs pixelfx"
   },
   "devDependencies": {
     "embedded-postgres": "18.4.0-beta.17",
