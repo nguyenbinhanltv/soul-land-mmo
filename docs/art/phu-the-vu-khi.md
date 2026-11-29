@@ -1,6 +1,6 @@
 # Mỹ thuật: phụ thể v2 = vũ khí cầm tay của võ hồn đang ra trận (#1307, epic #1020)
 
-Bổ sung cho `phu-the-hoat-anh.md` (khung, nộm, mặt nạ, clip, công cụ `phuthe-sheet-*`) và `vo-hon-phong-cach.md` (ngoại hình, phần 4). **Chỉ tài liệu: không đổi code, server, `shared/data.ts`, số cân bằng, luật chơi.** Bảng 25 dòng dưới đây là **đề xuất, chờ chủ repo duyệt**; chưa duyệt thì chưa ai vẽ, chưa viết công cụ.
+Bổ sung cho `phu-the-hoat-anh.md` (khung, clip, nền kỹ thuật 5 hướng) và `vo-hon-phong-cach.md` (ngoại hình, phần 4). **Trạng thái:** đã chốt và hoàn tất nhập đủ **25 / 25 vũ khí (`vkanim_*`)** vào `main`. **Chỉ tài liệu mỹ thuật: không đổi luật chiến đấu hay số cân bằng trong `shared/data.ts`.**
 
 ## Quyết định chủ repo (2026-10-29, epic #1020)
 - **Phụ thể v2 = VŨ KHÍ cầm tay** của võ hồn đang ra trận. Hồn sư thấy mình đang cầm vũ khí mang hình võ hồn.
@@ -76,7 +76,7 @@ Riêng thí điểm Hạo Thiên Chùy #19 theo quyết định chủ repo 2026-
 **Băng Phượng Hoàng (#1406, chủ repo chốt 2026-10-31):** cung thuộc danh sách nhóm cứng được miễn tay B ở `attack` / `cast` dọc như Phá Hồn Thương. Giữ các ngưỡng A≤2px, B≤20px ngoài khung dọc và góc≤15° hiện có. Riêng `n/attack/1,2` nam/nữ, nếu chỉ thấy một tay ở đúng bước thì dùng tay A đó (`count1`), không mượn cặp tay bước0/3. Phải có góc của đúng giới/hướng/khung; ngoài danh sách hoặc thiếu góc vẫn giữ kiểm B và hành vi dự phòng cũ. Không đổi pose LPC.
 
 ## Điểm cầm trên nộm
-Nộm LPC hiện có (`phuthe-sheet-dummy.mjs`, một màu phẳng cyan `#00D0D0`, kèm vạch tham chiếu `GUIDE_KEY`; `phu-the-hoat-anh.md`, `phu-the-vach-tham-chieu.md`) cho người vẽ thấy thân nhưng **không chỉ chỗ cầm**. Vũ khí cần chỗ cầm chính xác theo từng khung (tay đổi chỗ khi vung). Đề xuất:
+Nộm LPC (`phuthe-sheet-dummy.mjs`, một màu phẳng cyan `#00D0D0`, kèm vạch tham chiếu `GUIDE_KEY`; `phu-the-hoat-anh.md`) cho người vẽ thấy thân nhưng **không chỉ chỗ cầm**. Vũ khí cần chỗ cầm chính xác theo từng khung (tay đổi chỗ khi vung). Cách xử lý:
 - **Marker điểm cầm một màu khóa riêng** (GRIP_KEY): một chấm tròn nhỏ (bán kính vài điểm ảnh của ô vẽ) đè **đúng chỗ bàn tay** trên nộm ở từng khung, màu **khác** nền `#FF00FF`, màu nộm, màu vạch và màu khóa thay thế của chúng (đề xuất lục chói `#00FF60`; đổi sang màu phụ theo hàm kiểu `guideKeyOf` khi võ hồn có màu chủ đạo gần, ghi màu dùng vào `NGUON.md`). Hai marker khi cầm hai tay (tay thuận `A`, tay kia `B` phân biệt bằng **hình** chấm / vòng, không thêm màu để tránh tăng số màu khóa).
 - **Vị trí marker** do công cụ **đo** từ khung thân `m_0` / `f_0` bằng `frameAnchors` (`hands[]`, mảng da cẳng tay, đầu mút xa lưng nhất), đúng bước thân của từng khung clip (bảng "Ánh xạ clip phụ thể sang khung thân"). `back` cho điểm đeo `lưng`; `vai` = `back` dời lên theo tỉ lệ chiều cao thân (hằng ở công cụ, không ở `data.ts`). Khung nào không đo đủ số tay cần cho clip (cẳng tay bị áo che) thì dùng khung lân cận đủ tay và báo fallback; không sửa pose LPC.
 - **Cutter** đọc marker như đọc vạch: trừ khỏi ảnh đầu ra (gỡ viền ngả 3 lớp), **không** vào sheet game; ghi **tọa độ điểm cầm của từng khung** vào manifest (`anim.grip`: `{ "<hướng>/<clip>/<khung>": [x, y, (x2, y2)] }` theo toạ độ khung từ gốc chân) để client có thể bù lệch hoặc gắn hiệu ứng (vệt chém, hạt sáng) tại đúng đầu vũ khí.

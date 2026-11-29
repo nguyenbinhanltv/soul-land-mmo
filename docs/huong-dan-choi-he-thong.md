@@ -9,6 +9,7 @@ Phần tiếp của [Hướng dẫn chơi](huong-dan-choi.md): tông môn, bạn
 4. [Radar và bản đồ khu vực](#4-radar-và-bản-đồ-khu-vực)
 5. [Trang bị hồn sư và Thợ rèn](#5-trang-bị-hồn-sư-và-thợ-rèn)
 6. [Giao diện Nhân vật và Túi](#6-giao-diện-nhân-vật-và-túi)
+7. [Menu Hub và các hệ thống mở rộng](#7-menu-hub-và-các-hệ-thống-mở-rộng)
 
 ---
 
@@ -54,7 +55,7 @@ Hệ trang bị riêng, **bên cạnh** hồn hoàn / hồn cốt / hồn hạch
 - **6 bậc** theo màu: Phàm Khí (trắng), Tinh Thiết (lục), Hàn Ngọc (lam), Tử Kim (tím), Thần Khí (cam), Đường Môn Chí Bảo (đỏ). Bậc càng cao thì chỉ số chính, dòng phụ và giảm sát thương nhận càng lớn; bản đồ càng sâu thì ra món mạnh hơn cùng bậc. Áo, mũ, đai, giày có thêm **giảm sát thương nhận** (có trần chung với bị động hồn cốt).
 - **Rơi đồ:** hồn thú thường phần lớn không rơi, tinh anh rơi ít, **thú vương và boss thế giới đưa trang bị vào rương** theo đóng góp. Còn có nguyên liệu: **Đá Cường Hóa** (hồn thú rơi, hoặc phân giải ra), **Bùa Hộ Mệnh** (chỉ trong rương thú vương / boss thế giới), **Tinh Hoa Đường Môn** và **Thần Hồn** (từ phân giải đồ bậc cao).
 - **Vũ khí và may mắn:** vũ khí cộng công theo từng đòn, mỗi đòn ngẫu nhiên trong một khoảng. **May mắn** (chỉ vũ khí và dây chuyền) đẩy đòn đánh về phía mức cao nhất; đủ mức tối đa thì mọi đòn đều ra mức cao nhất.
-- **Thợ rèn** (Nặc Đinh Thành và Thiên Đấu Thành) có ba trang:
+- **Thợ rèn** (Nặc Đinh Thành và Thiên Đấu Thành) gồm **7 trang**: Cường hóa trang bị (+1→+15), Khắc may mắn, Hợp thành 3→1, Phân giải, Cường hóa hồn cốt, Nâng cấp hồn hạch và Đổi bộ hồn hạch. Ba mục chính về trang bị:
   - **Cường hóa +1 → +15:** càng lên cao tỉ lệ càng thấp, **đá và Hồn Tệ mất cả khi thất bại**. Thất bại ở nấc thấp giữ cấp, nấc giữa tụt cấp, còn ở những **nấc cao nhất thất bại mà không dùng Bùa Hộ Mệnh thì món bị phá hủy** (có bùa thì giữ cấp, mất 1 bùa). Đây là ngoại lệ có chủ đích, chỉ với trang bị. Bảng xem trước hiện tỉ lệ, chi phí và hậu quả khi thất bại; nút xác nhận chuyển **đỏ** khi có rủi ro tụt cấp hay phá món, và phải bấm hai lần.
   - **Hợp thành 3 → 1:** một món chính và hai món hiến tế cùng bậc, cùng ô (không khóa, không đang mặc) ra một món bậc kế, mẫu ngẫu nhiên cùng ô. Thất bại luôn mất hai món hiến tế, và ở bậc cao còn mất thêm cấp cường hóa hoặc cả ba món (xem bảng xem trước).
   - **Phân giải:** đổi món dư lấy Hồn Tệ và nguyên liệu; không cho kinh nghiệm.
@@ -65,4 +66,16 @@ Hệ trang bị riêng, **bên cạnh** hồn hoàn / hồn cốt / hồn hạch
 - **Hai cửa sổ cạnh nhau:** **H** mở bảng Nhân vật, **B** mở Túi; mở cả hai thì trên màn rộng Nhân vật nằm bên trái, Túi bên phải. Nút ⇆ trên mỗi bảng mở thêm / thu bảng kia. Bảng bấm vào thì nổi lên trên, Esc đóng từng bảng. Màn hẹp (điện thoại) chỉ hiện một bảng một lúc, đổi bằng thẻ Nhân vật / Túi ở đầu màn hình.
 - **Búp bê 4 tab** (chuyển bằng chuột hoặc `[` / `]`): **Trang bị** (10 ô hồn sư), **Hồn cốt** (6 ô), **Hồn hạch** (6 ô quanh đan điền, bộ 2 / 4 món sáng theo màu bộ), **Võ hồn** (đội, vòng hồn hoàn kèm hồn kỹ, sao, cấp). Đầu bảng chọn võ hồn trong đội để xem / gắn đồ và nút "Ra trận". Cột chỉ số do server tính (sinh lực, hồn lực, công, tốc độ, chí mạng…), tách phần cộng từ hồn cốt, hồn hạch và trang bị hồn sư.
 - **Gắn / tháo nhanh:** bấm ô trống trên búp bê thì Túi tự lọc và sáng viền vàng các món hợp ô, bấm món sáng là gắn; ô đã có món thì bấm để xem thẻ và "Tháo về túi". Cũng kéo thả được giữa ô búp bê, dải "Gắn nhanh" và ô Túi (điện thoại: chạm giữ rồi kéo); bấm đúp là thao tác nhanh. Đang giao chiến thì server từ chối và báo lý do ngay trên bảng. Đổi đồ làm ở đây; bảng Đội hình (V) chỉ còn việc nâng cao.
-- **Túi dạng lưới:** viền ô theo độ hiếm, chấm "mới" cho món vừa nhận, chip lọc theo nhóm (Trang bị, Trang bị hồn sư, Hồn hoàn, Hồn cốt, Hồn hạch, Vật liệu, Tiêu hao), hộp chọn cách hiển thị, kéo thả đổi chỗ (chỉ khi không lọc), nút "Sắp xếp" để server gộp xếp thật. Rê chuột / chạm giữ một món để so sánh với món đang gắn cùng vị trí (▲ xanh tăng, ▼ đỏ giảm).
+- **Túi dạng lưới:** viền ô theo độ hiếm, chấm "mới" cho món vừa nhận, ô tìm không dấu, **khóa món** (chống bán / phân giải / làm nguyên liệu nhầm), **tự bán từ xa** theo bộ lọc khi túi gần đầy (mặc định tắt, có thể mua lại), nút **"Mặc tốt nhất"** và "Sắp xếp". Giữ **Shift** khi rê chuột vào món để so sánh hai cột với món đang mặc (▲ xanh tăng, ▼ đỏ giảm).
+
+## 7. Menu Hub và các hệ thống mở rộng
+Bấm huy hiệu **魂** (giữa trên màn hình) để mở Menu Hub truy cập nhanh:
+- **Bí Cảnh (Luyện Hồn Cảnh):** phụ bản solo đánh theo sóng lấy **Hồn Kinh Quyển** (kinh nghiệm nuôi võ hồn dự bị). Lượt hằng ngày đặt lại lúc **05:00 giờ Việt Nam**; quyển dư khi túi đầy tự chuyển vào Thư hệ thống.
+- **Phúc Lợi (Sổ Điểm Danh 21 ngày):** chu kỳ riêng từng tài khoản bắt đầu từ lần ký đầu, có mốc ngày 7 / 14 / 21 và lượt ký bù (miễn phí + trả Hồn Tệ). Quà khi túi đầy tự chuyển vào Thư.
+- **Thành Tựu:** ghi nhận mốc dài hạn (cấp, sưu tầm, sao, săn boss, nhiệm vụ, đấu trường, Bí Cảnh) để nhận thưởng một lần; có chấm đỏ khi đạt mốc mới.
+- **Thư hệ thống:** hộp thư một chiều nhận quà tràn túi từ Phúc Lợi / Bí Cảnh và quà hệ thống; thư có hạn ngày, thư còn quà chưa nhận không thể xóa nhầm.
+- **Bảng Xếp Hạng:** xem top Cấp, Sưu tầm, Sức mạnh, Cộng minh, Elo Đấu trường và Tông môn tuần.
+- **Lịch Hoạt Động:** lịch 7 ngày trong tuần của thú vương, boss thế giới, khảo hạch và sự kiện kèm đếm ngược và nút **Đến** dẫn đường nhanh.
+- **Danh Hiệu:** bảng treo trưng bày 6 bậc trên đầu nhân vật (mở từ cấp, thành tựu, top xếp hạng tuần có hạn, hạ boss lần đầu toàn server).
+- **Sổ Tay Thú:** ghi lại các loài hồn thú thường đã hạ và số lần hạ. Lưu ý: trên bản đồ, radar và khung mục tiêu, hồn thú thường **luôn ẩn tên ("???")**; chỉ tinh anh, thú vương và boss hiện tên thật.
+- **Cốt truyện nâng cao & Xem trận:** ngoài Bài học của Đại Sư còn có chuỗi nhiệm vụ **Chương 2 (Sử Lai Khắc Thất Quái)** và **Chương 3 (Hải Thần Đảo)**; ở cửa Đại Đấu Hồn Trường có thể **xem trực tiếp** trận đang đấu và kích hoạt **Võ Hồn Dung Hợp Kỹ (G)** khi đi tổ đội với cặp võ hồn tương ứng.

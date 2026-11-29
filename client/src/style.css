@@ -1066,7 +1066,6 @@ button.vcardx:focus-visible{outline:2px solid var(--son);outline-offset:2px}
 :is(#roster,#bag,#reso,#friends):not([hidden]) ~ #talk{display:none}
 /* Nút nhỏ trong khung chỉ số: một dòng, font 10. */
 .menu-icon{font:16px "Segoe UI Symbol","Noto Sans Symbols 2",system-ui,sans-serif;line-height:1}
-.menu-label{flex:1 1 auto;min-width:0;overflow:visible;text-overflow:clip;white-space:normal;text-align:center}
 #zoneName{max-width:150px;margin-left:auto;margin-right:auto}
 /* @media (max-width:640px) → lớp ui-w640 (kích thước logic, uiArt.ts) */:where(body.ui-w640) #zoneName{max-width:105px}
 /* Màn thấp (điện thoại nằm ngang): khung chỉ số gọn hơn. */

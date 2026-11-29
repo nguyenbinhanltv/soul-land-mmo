@@ -38,11 +38,8 @@ Code và tài liệu trích dẫn theo số mục ("mục 5.3", "mục 6 "Nhiề
 | 5.11 | Mỹ thuật: đồ họa isometric, hồn sư, võ hồn, hồn thú | [docs/art/nguon-giay-phep.md](docs/art/nguon-giay-phep.md) | 5 | Nguồn và giấy phép |
 | 5.11 | Mỹ thuật: đồ họa isometric, hồn sư, võ hồn, hồn thú | [docs/art/ui-kit.md](docs/art/ui-kit.md) | 5 | Hai chất liệu; Bảng vai trò → chất liệu; Token màu theo vai trò; Thang chữ theo vai trò; Quy tắc 9-slice; Kit 1× hay 2×; Luật vẽ AI |
 | 5.11 | Mỹ thuật: đồ họa isometric, hồn sư, võ hồn, hồn thú | [docs/art/hon-thu-hoat-anh.md](docs/art/hon-thu-hoat-anh.md) | 5 | Hoạt ảnh vẽ thật của hồn thú (H1) |
-| 5.11 | Mỹ thuật: đồ họa isometric, hồn sư, võ hồn, hồn thú | [docs/art/phu-the-hoat-anh.md](docs/art/phu-the-hoat-anh.md) | 5 | Phụ thể võ hồn v2: hoạt ảnh vẽ thật 5 hướng (P0, epic #1020) |
-| 5.11 | Mỹ thuật: đồ họa isometric, hồn sư, võ hồn, hồn thú | [docs/art/phu-the-neo-khoi-than.md](docs/art/phu-the-neo-khoi-than.md) | 5 | Neo phụ thể theo tâm khối thân, `anchor.json` (#1024) |
-| 5.11 | Mỹ thuật: đồ họa isometric, hồn sư, võ hồn, hồn thú | [docs/art/phu-the-vach-tham-chieu.md](docs/art/phu-the-vach-tham-chieu.md) | 5 | Vạch tham chiếu trên bảng nộm LPC (#1171) |
-| 5.11 | Mỹ thuật: đồ họa isometric, hồn sư, võ hồn, hồn thú | [docs/art/phu-the-runbook.md](docs/art/phu-the-runbook.md) | 5 | Runbook phụ thể: làm 24 võ hồn còn lại, chia lô (#1025) |
-| 5.11 | Mỹ thuật: đồ họa isometric, hồn sư, võ hồn, hồn thú | [docs/art/phu-the-vu-khi.md](docs/art/phu-the-vu-khi.md) | 5 | Phụ thể v2 = vũ khí cầm tay của võ hồn đang ra trận (#1307, epic #1020) |
+| 5.11 | Mỹ thuật: đồ họa isometric, hồn sư, võ hồn, hồn thú | [docs/art/phu-the-hoat-anh.md](docs/art/phu-the-hoat-anh.md) | 5 | Nền kỹ thuật hoạt ảnh 5 hướng phụ thể / vũ khí |
+| 5.11 | Mỹ thuật: đồ họa isometric, hồn sư, võ hồn, hồn thú | [docs/art/phu-the-vu-khi.md](docs/art/phu-the-vu-khi.md) | 5 | Phụ thể v2 = vũ khí cầm tay của võ hồn đang ra trận (25/25 đã vào main) |
 | 5.11 | Mỹ thuật: đồ họa isometric, hồn sư, võ hồn, hồn thú | [docs/art/vo-hon-phong-cach.md](docs/art/vo-hon-phong-cach.md) | 5 | Phong cách võ hồn v2 (bá đạo, tu tiên; #1032) |
 | 5.11 | Mỹ thuật: đồ họa isometric, hồn sư, võ hồn, hồn thú | [docs/art/vo-hon-portrait2.md](docs/art/vo-hon-portrait2.md) | 5 | Preset chân dung portrait2 (P1c2, #1158) |
 | 5.11 | Mỹ thuật: đồ họa isometric, hồn sư, võ hồn, hồn thú | [docs/art/vo-hon-icon-nearest.md](docs/art/vo-hon-icon-nearest.md) | 5 | Preset icon icon-nearest (RAW thu nhỏ nearest, #1159) |
@@ -64,7 +61,6 @@ Code và tài liệu trích dẫn theo số mục ("mục 5.3", "mục 6 "Nhiề
 | 5.18 | Võ Hồn Chân Thân: pháp tướng (theo dõi #482) | [docs/design/ky-nang-combat-phap-tuong.md](docs/design/ky-nang-combat-phap-tuong.md) | 10 | Võ Hồn Chân Thân |
 | 5.18 | Võ Hồn Chân Thân: pháp tướng (theo dõi #482) | [docs/art/phap-tuong.md](docs/art/phap-tuong.md) | 1 |  |
 | 5.18 | Võ Hồn Chân Thân: pháp tướng (theo dõi #482) | [docs/art/phap-tuong-cong-thuc.md](docs/art/phap-tuong-cong-thuc.md) | 1 |  |
-| 5.18 | Pháp tướng Codex: kết quả thử và đề xuất (#1160) | [docs/art/phap-tuong-codex-de-xuat.md](docs/art/phap-tuong-codex-de-xuat.md) | 1 |  |
 | 5.18 | Pháp tướng vẽ lại bằng Codex: danh sách + prompt (#1306) | [docs/art/phap-tuong-codex-ve-lai.md](docs/art/phap-tuong-codex-ve-lai.md) | 1 |  |
 | 5.19 | Bảng Xếp Hạng nhiều hạng mục (thiết kế, #877) | [docs/design/xep-hang.md](docs/design/xep-hang.md) | 5 | Bảng Xếp Hạng |
 | 5.20 | Lịch Hoạt Động (thiết kế, #877) | [docs/design/lich-hoat-dong.md](docs/design/lich-hoat-dong.md) | 5 | Lịch Hoạt Động |

@@ -1,6 +1,6 @@
 # Mỹ thuật: phụ thể võ hồn v2, vẽ mới + hoạt ảnh 5 hướng (P0, #1021, epic #1020)
 
-> **Đổi hướng 2026-10-29 (epic #1020):** phụ thể v2 = VŨ KHÍ cầm tay của võ hồn đang ra trận; phụ thể cũ (file này) thành PHÁP TƯỚNG sau lưng, chỉ khi Chân Thân. Bảng 25 dạng vũ khí + kế hoạch: [phu-the-vu-khi.md](phu-the-vu-khi.md) (chờ chủ repo duyệt). Nền kỹ thuật ở đây dùng chung; bảng riêng / Rollout bên dưới chỉnh lại sau khi duyệt.
+> **Đổi hướng 2026-10-29 (epic #1020):** phụ thể v2 = VŨ KHÍ cầm tay của võ hồn đang ra trận (**đã hoàn thành 25/25 võ hồn**, xem [phu-the-vu-khi.md](phu-the-vu-khi.md)); phụ thể cũ (file này) thành PHÁP TƯỚNG sau lưng, chỉ khi Chân Thân. Nền kỹ thuật ở đây dùng chung và bảng 25 võ hồn + ánh xạ clip bên dưới vẫn được `phuthe-sheet-lib.mjs` đọc trực tiếp.
 
 Phụ thể hiện là ảnh tĩnh 5 hướng ghép theo điểm neo, chuyển động phụ do code (`client/src/spiritMotion.ts`; `nhan-vat-hon-thu.md`, `tools/assets/README.md` mục "Phụ thể võ hồn"). Đường v2 **vẽ mới hoàn toàn** từng phụ thể thành **hoạt ảnh vẽ thật 5 hướng** theo đường đi của hồn thú H4 v2 (`hon-thu-hoat-anh.md`, skill `beast-anim`): tthoadev sinh ảnh bằng ChatGPT / Codex, máy Mac nhập + merge ảnh, máy bàn viết công cụ và code. **Phạm vi file này (P0): đặc tả + audit + bảng phần riêng của phụ thể (nhóm, khung, điểm gắn, ghi chú clip); ngoại hình do `vo-hon-phong-cach.md` phần 4; không đổi code, không đổi server, không đổi số cân bằng.**
 
@@ -40,7 +40,7 @@ Phụ thể không vẽ lơ lửng: người vẽ cần thấy **thân hồn sư
 5. **Nộm không vào game:** nộm chỉ có ở ảnh tham chiếu đính kèm và tờ RAW; sheet đầu ra không chứa điểm ảnh nào của nộm (`validate.mjs` kiểm: không còn màu khoá).
 
 ### Vạch tham chiếu và số đo nộm (#1171)
-Vạch tham chiếu một màu khóa riêng trên bảng nộm: xem [phu-the-vach-tham-chieu.md](phu-the-vach-tham-chieu.md).
+Vạch tham chiếu một màu khóa riêng trên bảng nộm (chi tiết cấu hình nằm trong `tools/assets/characters/phuthe-sheet-dummy.mjs`).
 
 ### Mặt nạ nửa sau / nửa trước theo vùng
 Một tờ chỉ có **một** ảnh phụ thể mỗi khung (vẽ như nhìn thấy cùng thân), nên cutter chia **nửa sau** (`_b`, vẽ phía sau thân) và **nửa trước** (`_f`, vẽ phía trước thân; tên theo sheet cũ `vh_{id}_b` / `_f`) bằng **mặt nạ theo vùng**:
@@ -119,7 +119,7 @@ Thân chỉ vẽ `hurt` (và `die`, `absorb`) ở hướng xuống (`LPC_SHEET.a
 - **Trang thử `?thu=phuthe`:** chọn hướng 8 phía, trạng thái gồm `hurt`, ô "Phụ thể" (`anim=` `auto` / `fake` / `0`): `fake` dựng sheet **giả** lúc chạy từ ảnh tĩnh (`phutheFake.ts`, không phải ảnh model, không vào game), `khung=128` thử khung 128.
 
 ## Neo khối thân
-Chỉnh tâm / tỉ lệ phụ thể bằng `anchor.json`: [phu-the-neo-khoi-than.md](phu-the-neo-khoi-than.md).
+Chỉnh tâm / tỉ lệ phụ thể bằng `anchor.json` (xem `tools/assets/characters/phuthe-sheet-cut.mjs`).
 
 ## Tiêu chí duyệt: chặn / nhẹ / đẹp (theo khối hướng)
 Duyệt theo **khối hướng** (`s`, `se`, `e`, `ne`, `n`), như hồn thú. Khác hồn thú: thân hồn sư luôn có đủ hướng nên **một võ hồn có khối chặn thì không nhập cả võ hồn** (vẽ lại **chỉ khối chặn**, tối đa 3 lượt); quá lượt thì võ hồn giữ nhánh cũ (xem "Fallback").
@@ -136,7 +136,7 @@ Duyệt theo **khối hướng** (`s`, `se`, `e`, `ne`, `n`), như hồn thú. K
 
 ## Fallback nhánh cũ
 - **Điều kiện dùng sheet mới:** texture `vhanim_{id}` có trong manifest (cho nửa nào không `blank`) → client phát clip; **không có** → chạy nguyên nhánh cũ (phụ thể tĩnh `vh_{id}_b/_f` + `spiritMotion` mức hiện tại): hành vi, bot, ảnh chụp cũ không đổi.
-- Nhập **từng võ hồn một**, không nhập nửa vời: võ hồn nhập đủ 5 hướng không chặn thì dùng sheet mới cho cả 5 hướng; khối chặn thì giữ nhánh cũ cả võ hồn. Ngoại lệ: hướng chặn sau 3 lượt nhập riêng bằng `anim.dirsOk` (`phu-the-runbook.md`).
+- Nhập **từng võ hồn một**, không nhập nửa vời: võ hồn nhập đủ 5 hướng không chặn thì dùng sheet mới cho cả 5 hướng; khối chặn thì giữ nhánh cũ cả võ hồn. Ngoại lệ: hướng chặn sau 3 lượt nhập riêng bằng `anim.dirsOk`.
 - Loài nhánh cũ **không bị gỡ** cho đến khi mọi võ hồn đã nhập; P5 dọn sau khi 25 / 25 xong. Không đổi server, `VOHON`, số cân bằng.
 
 ## `spiritMotion` mức lắc nhẹ
