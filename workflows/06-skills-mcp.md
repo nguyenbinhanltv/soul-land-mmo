@@ -42,30 +42,45 @@ Câu hỏi bắt buộc: *có API ổn định không? tốn phí / hạn mức 
 
 ## Ở Soul Land
 
-### 11 skill của dự án (`.claude/skills/`)
+### 21 skill đa harness (`.agents/skills/` ↔ `.claude/skills/`)
 
+Nguồn gốc chuẩn (SSOT) nằm tại **`.agents/skills/`** (tự nhận trên Antigravity, OpenAI Codex, Gemini CLI, Cursor, OpenCode, GitHub Copilot, Windsurf) và được đồng bộ 1-1 sang **`.claude/skills/`** (Claude Code) qua `npm run skills:sync` (kiểm tự động trong `npm run check`). Quy tắc gốc đi kèm 3 file đầu vào: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`.
+
+#### 16 skill nội bộ Soul Land
 | Skill | Dùng khi | Ý chính |
 |---|---|---|
-| `roadmap-step` | Được giao một bước Lộ trình hoặc một việc "để sau" | Đọc thiết kế → code → check → bot → cập nhật thiết kế → đánh dấu xong; mỗi gạch đầu dòng ở `ROADMAP.md` là **một** lần giao việc |
-| `server-feature` | Làm bất cứ tính năng gameplay | Checklist server-authoritative: message từ client, trạng thái đồng bộ, dữ liệu riêng của chính chủ, lưu DB |
-| `client-ui` | Sửa giao diện / điều khiển phía client | Client chỉ hiển thị + gửi ý định; HUD, phím / chuột, chạm, isometric |
-| `db-migration` | Cần bảng / cột / chuyển dữ liệu | File `server/sql/00N_*.sql` chạy lại an toàn, RLS, cập nhật `PgStore` + `MemoryStore` |
+| `roadmap-step` | Được giao một bước Lộ trình hoặc một việc "để sau" | Đọc thiết kế → code → check → bot cục bộ → cập nhật thiết kế → gộp `main` |
+| `server-feature` | Làm bất cứ tính năng gameplay | Checklist server-authoritative: message từ client, trạng thái đồng bộ, dữ liệu riêng, lưu DB |
+| `client-ui` | Sửa giao diện / điều khiển phía client (PC-first) | Client chỉ hiển thị + gửi ý định; HUD, phím / chuột, UI gốc Mực + Giấy, isometric |
+| `db-migration` | Cần bảng / cột / chuyển dữ liệu | File `server/sql/0NN_*.sql` chạy lại an toàn, RLS, cập nhật `PgStore` + `MemoryStore` |
 | `balance-data` | Thêm / chỉnh bất kỳ số gameplay | Mọi số ở `shared/data.ts`; không "số ma thuật" |
-| `asset-gen` | Làm ảnh và đưa vào game | Quy cách ảnh, chọn nguồn, ComfyUI, dây chuyền `tools/assets`, CREDITS |
+| `asset-gen` | Làm ảnh và đưa vào game | Quy cách ảnh, kho RAW `../Soul_Land_ArtSrc`, ComfyUI, dây chuyền `tools/assets/*`, CREDITS |
+| `beast-anim` | Sinh / duyệt / nhập tờ hoạt ảnh hồn thú & phụ thể v2 | Spec v2, prompt tự sinh, `beast:check`, cắt/nhập hàng loạt |
+| `ui-kit` | Sinh / duyệt / cắt tờ UI Kit Mực + Giấy | Spec tỉ lệ, `ui:check`, `ui:cut`, `ui:preview`, `ui:import` |
+| `frontend-design` / `landing-page` / `webapp-testing` | Thiết kế giao diện web, trang landing `/`, kiểm thử ứng dụng web bằng Playwright | Quy chuẩn dựng UI, landing page và tự động kiểm giao diện |
 | `balance-review` | "Cân bằng có ổn không", đổi nhóm số lớn, kinh tế Hồn Tệ | **Phân tích + đề xuất** (đặt số vẫn theo `balance-data`) |
-| `anti-cheat-audit` | Trước mở server cho người ngoài, review PR thêm message / API / thưởng | Đóng vai kẻ gian lận cầm client sửa được; checklist theo `server/src/rooms/*` |
-| `soak-perf` | Thêm vòng lặp / truy vấn vị trí, đổi đồng bộ, nghi chậm / rò | Nhiều bot trên bản đồ ×8, đo tick / bản vá / băng thông / bộ nhớ; không có số đo thì ghi "Chưa đo" |
-| `bot-flakiness` | Bot ✗ mà nghi không phải lỗi của việc đang làm | Tái hiện N lượt, đối chứng main, chờ theo state, ghi issue |
-| `playtest-triage` | Nhận phản hồi chơi thử lộn xộn | Tách quan sát, phân loại, lọc trùng, tạo issue đúng mẫu + nhãn + Project |
+| `anti-cheat-audit` | Trước mở server cho người ngoài, soát message / API / thưởng | Đóng vai kẻ gian lận; checklist theo `MapRoom.ts`, `ArenaRoom.ts`, `BiCanhRoom.ts`, `index.ts` |
+| `soak-perf` | Thêm vòng lặp / truy vấn vị trí, đổi đồng bộ, nghi chậm / rò | Nhiều bot trên bản đồ ×8, đo tick / bản vá / băng thông / bộ nhớ |
+| `bot-flakiness` | Bot ✗ mà nghi không phải lỗi của việc đang làm | Tái hiện N lượt trên `bot:local`, đối chứng `main`, chờ theo state |
+| `playtest-triage` | Nhận phản hồi chơi thử lộn xộn | Tách quan sát, phân loại, lọc trùng, lập danh sách sửa ưu tiên |
+
+#### 5 skill & bộ công cụ AI ngoài (`tools/external/`)
+| Skill | Nguồn & Giấy phép | Dùng khi |
+|---|---|---|
+| `pixelfx` | [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) (`MIT`) | 244 hiệu ứng VFX pixel art viết bằng code, xuất sprite sheet offline `fx_pfx_*` (`npm run ext:pixelfx`) |
+| `assetcat` | [digitalhobbit/assetcat](https://github.com/digitalhobbit/assetcat) (`MIT`) | Lập chỉ mục, tìm kiếm, xem contact sheet, kiểm bản quyền kho ảnh RAW `../Soul_Land_ArtSrc` (`npm run ext:assetcat`) |
+| `spritefx` | [HoangLong256/spritefx](https://github.com/HoangLong256/spritefx) (`MIT`) | Tạo hiệu ứng VFX pixel art từ JSON spec khóa bảng màu + audit tự động (`npm run ext:spritefx`) |
+| `agent-sprite-forge` | [0x0funky/agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge) (`MIT`) | Tạo sprite 2D, pixel-look 1×, video → sprite animation, bản đồ 2D (`npm run ext:forge`) |
+| `spine-animation-ai` | [GenielabsOpenSource/spine-animation-ai](https://github.com/GenielabsOpenSource/spine-animation-ai) (`PolyForm NC 1.0`) | Rig xương Spine 2D, căn bộ phận SIFT, xuất Spine JSON v4.2 + Web Player (`npm run ext:spine`) |
 
 Năm skill soát chất lượng (`balance-review` → `playtest-triage`) phỏng theo [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) (MIT), viết lại bằng tiếng Việt cho repo này; **không** cài agent, hook hay mẫu tài liệu của bộ đó.
 
 ### Cấu hình thật
 
 - Plugin bật trong `.claude/settings.json`: `typescript-lsp`, `context7`, `security-guidance`, `feature-dev`, `pr-review-toolkit`, `code-simplifier` (marketplace `claude-plugins-official`). `context7` cần đăng nhập lần đầu; `typescript-lsp` cần `npm i -g typescript-language-server typescript`.
-- Hook `PostToolUse` (Edit / Write / MultiEdit) chạy `node tools/check.mjs --hook`; báo lỗi TypeScript thì sửa ngay. (`--hook` đọc JSON từ stdin nên **chạy tay sẽ treo**; chạy tay dùng `npm run check`.)
+- Hook `PostToolUse` (Edit / Write / MultiEdit) chạy `node "${CLAUDE_PROJECT_DIR}/tools/core/check.mjs" --hook`; báo lỗi TypeScript thì sửa ngay. (`--hook` đọc JSON từ stdin nên **chạy tay sẽ treo**; chạy tay dùng `npm run check`.)
 - `.claude/launch.json`: `server` (`npm run dev:server`, cổng 2567) và `client` (`npm run dev:client`, cổng 5173).
-- `/code-review` và `pr-review-toolkit` dùng để tự review khi chưa có AO review.
+- `/code-review` và `pr-review-toolkit` dùng để tự review cục bộ trước khi gộp nhánh vào `main`.
 
 ### MCP đang dùng
 

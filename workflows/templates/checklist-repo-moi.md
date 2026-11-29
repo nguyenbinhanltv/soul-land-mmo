@@ -19,9 +19,9 @@ Dùng khi đưa quy trình ở thư mục [`workflows/`](../README.md) sang dự
 
 - [ ] Trỏ tới `CLAUDE.md` và `CONTRIBUTING.md`; tóm tắt 5–6 luật cốt lõi (nhận việc đúng quy trình, kiểm lại trước khi làm, chỉ làm đúng issue, không đụng PR người khác, không rebase / force push, kiểm thử + "Review: đạt" có SHA 40 ký tự).
 
-## C. `CONTRIBUTING.md` (quy trình người + agent)
+## C. `CONTRIBUTING.md` (quy trình Local-First)
 
-Mục theo thứ tự: [Nhãn](../03-collaborator.md#1-bộ-nhãn-tối-thiểu) → Hàng chờ (lệnh `gh issue list`) → Nhận việc → Bỏ dở → Trong khi làm (kèm bảng **file hay xung đột**) → Xin review → Merge → Bảng Project.
+Mục theo thứ tự: Quy trình nhánh cục bộ → Kiểm thử bắt buộc (`npm run check`, `build`, `test:unit`, `bot:local`) → Bảng **file hay xung đột** → Gộp về `main` cục bộ → Deploy thủ công khi cần.
 
 - [ ] Bảng nhãn đầy đủ; lệnh hàng chờ; lệnh nhận / bỏ dở.
 - [ ] Khai tài nguyên đánh số (migration) vào issue.
@@ -64,19 +64,16 @@ Closes #
 
 ## E. Git
 
-- [ ] `.githooks/pre-commit`: `exec node tools/check.mjs --staged` (hoặc lệnh kiểm file đã stage của dự án); lệnh bật: `git config core.hooksPath .githooks`.
-- [ ] Ruleset nhánh chính: chỉ qua PR, squash, **cấm force push** (cân nhắc cho mọi nhánh), cấm xóa.
+- [ ] `.githooks/pre-commit`: `exec node tools/core/check.mjs --staged` (hoặc lệnh kiểm file đã stage của dự án); lệnh bật: `git config core.hooksPath .githooks`.
+- [ ] Cấm force push nhánh chính `main`.
 
 ## F. Agent cục bộ
 
 - [ ] `.claude/settings.json` (commit): plugin dùng chung, hook `PostToolUse` chạy kiểm nhẹ sau Edit / Write.
-- [ ] `.claude/settings.local.json` (không commit): allowlist `git`, `gh`, `npm`, `node`.
+- [ ] `.claude/settings.local.json` (không commit): allowlist `git`, `npm`, `node`.
 - [ ] `.claude/launch.json`: cách bật server / client cho công cụ xem trước.
 - [ ] `.claude/skills/<tên>/SKILL.md`: bắt đầu với 3–4 skill cho việc lặp nhiều nhất ([khung](SKILL.md)).
 
-## G. Ngoài repo (orchestrator)
+## G. Kho tài nguyên ngoài Git
 
-- [ ] Thư mục artifact: `nhip-kiem-tra.md` ([mẫu](nhip-kiem-tra.md)), `cho-merge.sh` ([mẫu](cho-merge.sh)), prompt mẫu ([mẫu](prompt-mau.md)), nhật ký.
-- [ ] Lịch cron một dòng; bộ nhớ (memory) với quyết định / luật / bài học.
-- [ ] Tài khoản mặc định cho worker, model cho worker / reviewer.
-- [ ] Id Project và id các trường / lựa chọn ghi ở mục Trạng thái của file nhịp.
+- [ ] Ảnh/âm thanh thô dung lượng lớn tách sang thư mục ngoài Git (ví dụ `../Soul_Land_ArtSrc`, biến `ART_SRC_DIR`) và lập chỉ mục bằng `assetcat`.

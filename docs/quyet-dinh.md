@@ -66,7 +66,7 @@ Thêm quyết định mới: cộng mã `Q` kế tiếp ở cuối bảng đúng
 
 | Mã | Ngày | Quyết định | Issue / PR | File thiết kế |
 |---|---|---|---|---|
-| Q28 | 2026-10-21 (g) | Mọi việc đi qua issue GitHub; chỉ nhận `san-sang`; PR nháp ngay với `Closes #N` + nhãn `agent:<tên>`; PR của collaborator do orchestrator kiểm tra lại rồi merge, collaborator **không tự merge**; làm liên tục 24/7 theo `docs/lam-viec-lien-tuc.md` | #123, #128 | `CONTRIBUTING.md`, `docs/lam-viec-lien-tuc.md` |
+| Q28 | 2026-10-21 (g) | Mọi việc đi qua issue GitHub; chỉ nhận `san-sang`; PR nháp ngay với `Closes #N` + nhãn `agent:<tên>`; PR của collaborator do orchestrator kiểm tra lại rồi merge, collaborator **không tự merge** (Đã thay bởi quy trình Local-First, xem `CONTRIBUTING.md`) | #123, #128 | `CONTRIBUTING.md` |
 | Q29 | 2026-10-22 (g) | CI (`check.yml`) **chỉ để tham khảo**, không là status check bắt buộc trong ruleset `main`; reviewer đọc kết quả CI thay vì tự chạy bot RAM | #171, #182 | `CONTRIBUTING.md` |
 | Q30 | 2026-10-22 (g) | Luật chơi đổi thì chờ chủ repo chốt; triage phản hồi chơi thử không tự sửa `GAME_DESIGN.md` | — | skill `playtest-triage` |
 | Q31 | 2026-10-24 (g) | Triển khai: không staging, chỉ prod `soulland.oleqima.com` (một bản, `Recreate`); merge `main` **không** tự deploy; `Promote` do chủ repo chạy tay, chủ repo duyệt PR ở repo GitOps, ArgoCD sync; không chạy bot / đo tải vào DB prod | #500, #504, #406 | `docs/ops/trien-khai.md`, `CONTRIBUTING.md` |

@@ -9,7 +9,7 @@ description: Cách thêm bảng, cột hoặc chuyển dữ liệu PostgreSQL / 
 `PgStore.init()` trong `server/src/db.ts` đọc **mọi** file `.sql` trong `server/sql/`, sắp theo tên và chạy lần lượt **mỗi lần server khởi động**. Không có bảng ghi "đã chạy", nên mỗi file phải chạy lại được vô hạn lần mà không lỗi và không nhân đôi dữ liệu. File mới tự được nạp.
 
 ## Viết file SQL mới
-1. Tạo `server/sql/00N_<ten>.sql` với N là số kế tiếp (lúc viết skill: file cuối là `016_account_skin.sql`). Luôn xem `git fetch` rồi `git ls-tree --name-only origin/main server/sql/` (nhánh khác có thể vừa thêm file) để không trùng số. Không sửa file cũ đã chạy trên DB thật, trừ khi chỉ thêm câu lệnh an toàn khi chạy lại.
+1. Tạo `server/sql/0NN_<ten>.sql` với NN là số kế tiếp (kiểm tra danh sách hiện có trong `server/sql/`, hiện tại mới nhất là `043_danh_hieu_nguon.sql`). Không sửa file cũ đã chạy trên DB thật, trừ khi chỉ thêm câu lệnh an toàn khi chạy lại.
 2. Đầu file: chú thích tiếng Việt nói file làm gì, trỏ tới file thiết kế `docs/design/…` hoặc `docs/tech/du-lieu-db.md`.
 3. Câu lệnh chạy lại an toàn: `CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`, `ALTER TABLE ... ADD COLUMN IF NOT EXISTS ...`; chuyển dữ liệu bằng `INSERT ... SELECT ... WHERE NOT EXISTS (...)` (mẫu ở cuối `002_vohons.sql`) hoặc `ON CONFLICT DO NOTHING`.
 4. **Bật RLS cho mọi bảng mới**: `ALTER TABLE <bang> ENABLE ROW LEVEL SECURITY;` và **không** tạo policy (Data API công khai của Supabase không đọc được; server kết nối bằng user `postgres` nên không bị chặn; giải thích ở cuối `001_init.sql`).
@@ -28,7 +28,7 @@ Bảng hiện có và vai trò: `docs/tech/du-lieu-db.md` (mục "Dữ liệu l�
 ## Kiểm tra
 - `npm run check`.
 - Chạy tuần tự, mỗi lượt trên server mới bật (state sạch): `npm run bot:local` (`CLAUDE.md` phần Lệnh) lo cổng, server và dọn dẹp.
-- Chế độ RAM: `npm run bot:local -- --only <nhóm>` (nhóm gần phần dữ liệu đổi; bot đầy đủ để CI `bot-ram`).
+- Chế độ RAM: `npm run bot:local -- --only <nhóm>` (nhóm gần phần dữ liệu đổi; hoặc `--part 1..6` khi đổi lõi lưu trữ).
 - Sau đó PostgreSQL thật, chạy server **hai lần liên tiếp**; cả hai lần phải in `✓ Đã kết nối PostgreSQL và cập nhật bảng.` (chứng minh chạy lại an toàn), rồi chạy bot:
   - `npm run bot:local -- --only <nhóm> --pg`: PostgreSQL chung của máy (tự bật từ `embedded-postgres` trong `node_modules`, cổng 5433), database riêng UTF8 mỗi lượt, server bật hai lần (log ở `ci-logs/local-*-server.log` có hai dòng `✓ Đã kết nối…`) rồi bot, xoá database khi xong. Không tự bật embedded-postgres riêng.
   - Có Docker / PostgreSQL cài sẵn: `BOT_PG_URL=postgres://…/postgres` cho công cụ; server dev thì `docker compose up -d`, `cp .env.example server/.env`.

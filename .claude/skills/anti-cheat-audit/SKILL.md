@@ -10,7 +10,7 @@ Luật nền: `CLAUDE.md` (server-authoritative) và skill `server-feature` mụ
 Ý tưởng phỏng theo skill `security-audit` và agent `security-engineer` của [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) (MIT), viết lại cho Colyseus + repo này.
 
 ## 0. Cách làm
-1. Liệt kê bề mặt: `grep -n 'onMessage("' server/src/rooms/MapRoom.ts server/src/rooms/ArenaRoom.ts` và `grep -n 'app\.\(get\|post\)' server/src/index.ts`. Mỗi message / route là một dòng trong báo cáo, **kể cả dòng không có lỗi** (ghi "đã đọc, ổn"), để người sau biết cái gì đã soát.
+1. Liệt kê bề mặt: `grep -n 'onMessage("' server/src/rooms/MapRoom.ts server/src/rooms/ArenaRoom.ts server/src/rooms/BiCanhRoom.ts` và `grep -n 'app\.\(get\|post\)' server/src/index.ts`. Mỗi message / route là một dòng trong báo cáo, **kể cả dòng không có lỗi** (ghi "đã đọc, ổn"), để người sau biết cái gì đã soát.
 2. Với mỗi handler: đọc tới tận chỗ đổi state / ghi DB, hỏi "gửi giá trị lạ thì sao?" (`NaN`, `Infinity`, số âm, số thực, chuỗi, mảng, object lồng, object tùy ý (đổi kiểu bằng `Number()` / `String()` có thể ném lỗi), thiếu trường, id của người khác, gửi 50 lần trong một nhịp, gửi lúc đang đi cổng / gục / hấp thụ / trong vùng an toàn).
 3. Nghi ngờ thì **thử thật** bằng bot: thêm kiểm tra vào `client/scripts/bot-test.mjs` gửi message xấu và kỳ vọng bị từ chối (mẫu: các dòng `ngoại hình sai … -> 400`). Không kết luận "an toàn" chỉ vì grep không thấy gì.
 
@@ -53,9 +53,13 @@ Luật nền: `CLAUDE.md` (server-authoritative) và skill `server-feature` mụ
 **Phòng đấu trường** (`ArenaRoom.ts`)
 - [ ] Message không dùng trong trận nằm trong `BLOCKED`; hành động giao chiến chỉ chạy khi `phase === "fight"`; không tự xếp cặp với bạn để cày Elo / thưởng (`arenaQueue.ts`).
 
+**Phòng Bí Cảnh** (`BiCanhRoom.ts`)
+- [ ] Vé / lượt vào Bí Cảnh bị trừ và xác nhận **trước** khi vào phòng (không nhân bản lượt bằng 2 tab hoặc ngắt kết nối sớm); hoàn lượt chỉ kích hoạt khi lỗi hệ thống thực sự.
+- [ ] Giai đoạn sóng hồn thú và thưởng hoàn thành chỉ trao **một lần** qua `this.chain(d, fn)`; chặn message trái pha (nhặt / nhận thưởng trước khi dọn sạch sóng).
+
 ## 2. Báo cáo
 Mỗi phát hiện: mức (**Nghiêm trọng**: nhân bản đồ / tiền, sửa vị trí, đọc dữ liệu riêng người khác, lộ bí mật; **Cao**: bỏ qua hồi chiêu / phí / lượt; **Vừa**: thiếu kẹp giá trị có tác động giới hạn, spam làm chậm phòng; **Thấp**: phòng thủ thêm), file:dòng, cách tấn công cụ thể, cách sửa. Kèm danh sách message / route đã soát.
 
 ## 3. Sau báo cáo
-- Lỗi khai thác được: tạo issue (skill `playtest-triage`, mẫu "Lỗi", nhãn `gameplay`). **Không ghi cách khai thác chi tiết trong issue công khai** nếu server đang mở cho người ngoài; báo chủ repo / orchestrator trước.
-- Sửa theo skill `server-feature`; thêm kiểm tra bot gửi message xấu để lỗi không quay lại; `npm run check` + bot `GAME_TEST=1`.
+- Lỗi khai thác được: báo thẳng chủ repo (không công khai cách khai thác nếu server đang mở cho người ngoài).
+- Sửa theo skill `server-feature`; thêm kiểm tra bot gửi message xấu để lỗi không quay lại; kiểm cục bộ `npm run check`, `npm run test:unit`, và `npm run bot:local -- --only <nhóm> --pg`.

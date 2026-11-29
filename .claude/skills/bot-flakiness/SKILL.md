@@ -16,8 +16,8 @@ Bot không chập chờn tới khi chứng minh được: các nguồn chập ch
 - Dừng bot giữa chừng thì **khởi động lại server** trước lượt sau (hồn thú thử còn trong phòng RAM làm lượt sau trượt dây chuyền).
 
 ## 2. Đối chứng với main
-- Trượt cả trên `origin/main` thì không phải do nhánh đang làm: báo orchestrator / tạo issue riêng, không sửa lẫn vào PR đang làm.
-- Chạy main cạnh nhánh: `git archive origin/main | tar -x -C <thư mục tạm ngoài repo>`, nối `node_modules` bằng junction (`cmd /c mklink /J <tạm>\client\node_modules <repo>\client\node_modules`, tương tự `server`), chạy cùng kịch bản. Gỡ junction bằng `cmd /c rmdir` **trước** khi xóa thư mục tạm.
+- Trượt cả trên `main` cục bộ thì không phải do nhánh đang làm: ghi nhận vào báo cáo / tách việc sửa riêng, không sửa lẫn vào thay đổi hiện tại.
+- Chạy `main` cạnh nhánh: `git archive main | tar -x -C <thư mục tạm ngoài repo>`, nối `node_modules` bằng junction (`cmd /c mklink /J <tạm>\client\node_modules <repo>\client\node_modules`, tương tự `server`), chạy cùng kịch bản. Gỡ junction bằng `cmd /c rmdir` **trước** khi xóa thư mục tạm.
 - So RAM và PostgreSQL: chỉ trượt ở một chế độ là manh mối (thời gian ghi DB khác nhau), không phải lý do bỏ qua.
 
 ## 3. Tìm gốc
@@ -43,5 +43,4 @@ Chi tiết từng ca: PR #28, #36, #71 (chờ bản vá state, `BOSS_CLOCK`), #1
 - Sau sửa: script tái hiện 0 trượt / N lượt, rồi bot đầy đủ RAM ×2 và PostgreSQL ×2 (khi đổi server / shared), mỗi lượt một server mới.
 
 ## 5. Ghi lại
-- Issue (nhãn `bot-test`, mẫu "Lỗi"): commit, chế độ (RAM / PG), số lượt và tỉ lệ trượt từng dòng, dòng ✗ đầu tiên, nghi vấn. Đang làm việc khác thì chỉ tạo issue, không sửa ngoài phạm vi.
-- PR sửa: bảng lượt trước / sau như PR #140 (mã, RAM, PostgreSQL), nguồn gốc từng ✗, xác nhận không bài nào bị nới lỏng.
+- Ghi tóm tắt vào mô tả commit / báo cáo cục bộ: commit, chế độ (RAM / PG), số lượt và tỉ lệ trượt trước / sau từng dòng, dòng ✗ đầu tiên, nguồn gốc từng ✗, và xác nhận không bài nào bị nới lỏng. Nếu cần theo dõi riêng thì ghi chú vào `ROADMAP.md` hoặc tạo issue GitHub.

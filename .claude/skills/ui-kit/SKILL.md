@@ -15,9 +15,9 @@ Một skill hai phần để người sinh ảnh và người duyệt dùng **c�
 | Kiểm tờ RAW | `npm run ui:check -- <tờ.png> [--kind …] [--out <thư mục>] [--palette art/palette.gpl]` |
 | Cắt | `npm run ui:cut -- <tờ.png> --out <thư mục> [--write-manifest]`; `npm run ui:cut -- --budget` |
 | Trang bộ component | `npm run ui:preview -- --dir <thư mục ui:cut> [--dir …] --out <thư mục>` (hoặc `--fixture c2,ui5`) |
-| CI nhẹ | job `ui-sheet-check` (`tools/assets/ui-sheet-ci.mjs`) |
+| Kiểm cục bộ tờ đổi | `node tools/ui/ui-sheet-ci.mjs --local` (chạy sẵn trong `npm run check` và pre-commit) |
 
-Mọi lệnh chỉ đọc RAW; không resize / sửa ảnh gốc; thư mục `--out` đặt **ngoài repo**; không ghi key / bí mật.
+Mọi lệnh chỉ đọc RAW (kho ảnh gốc dung lượng lớn lưu ngoài Git ở `../Soul_Land_ArtSrc/ui-kit/`, tra bằng `ART_SRC_DIR` hoặc `tools/external/assetcat/`); không resize / sửa ảnh gốc; thư mục `--out` đặt **ngoài repo**; không ghi key / bí mật.
 
 ---
 
@@ -33,7 +33,7 @@ Mọi lệnh chỉ đọc RAW; không resize / sửa ảnh gốc; thư mục `--
 | Tham chiếu | BOARD đã duyệt (phong cách) + swatch bảng màu + (tùy chọn) tờ cùng họ **đã đạt**. **Không** dùng tờ lỗi. |
 
 ### A2. Quy trình một tờ
-1. `npm run ui:prompt -- --kind <loại> --out <thư mục>` → `<loại>.md` (bảng thông tin, thứ tự ảnh đính kèm, prompt tiếng Anh, chú thích). **Không viết / sửa tay** prompt: thiếu ý thì thêm một dòng vào `lessons.md` (cú pháp ở đầu file) hoặc sửa mẫu `ui-sheet-prompt.mjs`, chạy `node --test tools/assets/ui-kit-p2.test.mjs`, sinh lại.
+1. `npm run ui:prompt -- --kind <loại> --out <thư mục>` → `<loại>.md` (bảng thông tin, thứ tự ảnh đính kèm, prompt tiếng Anh, chú thích). **Không viết / sửa tay** prompt: thiếu ý thì thêm một dòng vào `lessons.md` (cú pháp ở đầu file) hoặc sửa mẫu `tools/ui/ui-sheet-prompt.mjs`, chạy `node --test tools/ui/ui-kit-p2.test.mjs`, sinh lại.
 2. Cuộc trò chuyện **mới** cho mỗi tờ; đính ảnh theo đúng thứ tự trong tệp; dán prompt; không chọn cỡ.
 3. Lưu ảnh gốc **nguyên byte** vào `art/src/ui-kit/to<loại>.png` (BOARD: `BOARD.png`), kèm prompt thật đã gửi (`to<loại>.prompt.txt`). Tờ thứ hai cùng loại: `toF-2.png`.
 4. **Checklist `ui:check`**: `npm run ui:check -- art/src/ui-kit/to<loại>.png --out <thư mục>`; mở `*-ui-lien-he.png` (xanh đạt, vàng nhẹ / cảnh báo, đỏ chặn). Phải sạch mục **chặn**: cỡ / tỉ lệ, nền, lưới, số mảnh (thiếu / thừa / dính), trạng thái đủ, viền ám hồng, cạnh không phẳng (khung), quá 40 màu.
@@ -84,7 +84,7 @@ Chủ repo chỉ duyệt BOARD, mẫu đầu mỗi họ (khung, nút, ô, thanh,
 ---
 
 ## Bài học mới
-Lượt vẽ hỏng cho bài học mới thì thêm **một dòng** vào `art/src/ui-kit/lessons.md` (`- [phạm vi] câu tiếng Anh // ghi chú tiếng Việt`), chạy `node --test tools/assets/ui-kit-p2.test.mjs` rồi sinh lại prompt. Không đặt bài học ở issue, comment PR hay prompt viết tay.
+Lượt vẽ hỏng cho bài học mới thì thêm **một dòng** vào `art/src/ui-kit/lessons.md` (`- [phạm vi] câu tiếng Anh // ghi chú tiếng Việt`), chạy `node --test tools/ui/ui-kit-p2.test.mjs` rồi sinh lại prompt. Không đặt bài học ở issue, comment PR hay prompt viết tay.
 
 ## Kiểm sau khi sửa công cụ
 `npm run check` + `npm run test:assets`; thử `npm run ui:prompt -- --all --out <thư mục>` và `npm run ui:preview -- --fixture c2,ui5 --out <thư mục>` (tờ giả lập từ 7 mảnh C2 + 6 khung UI-5 có sẵn, không phải ảnh model).

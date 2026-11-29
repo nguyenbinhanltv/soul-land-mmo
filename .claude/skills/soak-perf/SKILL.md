@@ -23,8 +23,8 @@ Số đo mới hơn (tự săn, thú vương, tông môn, vào ra; 20 / 40 / 60 
 Ngưỡng báo động: trung bình tick + bản vá vượt ~10 ms, `max` thường xuyên vượt 50 ms (trễ nhịp), băng thông mỗi client tăng theo tổng số thực thể cả bản đồ (lọc view hỏng).
 
 ## 2. Chuẩn bị (mọi thứ ngoài repo)
-- Server riêng, cổng riêng, không watch: `GAME_TEST=1 PERF_LOG=1 PORT=2650 npm start --prefix server` (chạy nền, ghi log ra file trong thư mục artifact). Đo heap thì thêm `NODE_OPTIONS=--inspect=127.0.0.1:9250` (không dùng 9333 là CDP Chrome của phiên khác).
-- Bản đồ ×8 (11.3 / 11.5) là mặc định; đo bản cũ để so thì server và bot cùng `MAP_V1=<mapId>,…|all`. Kiểm nhanh bản ×8 bằng `BOT_ONLY=bigmap SERVER_URL=http://localhost:2650 npm run bot --prefix client`.
+- Server riêng, **cổng trống riêng** (tránh đụng cổng 2567 hay tiến trình khác; kiểm cổng trước hoặc chọn cổng động như `PORT=2651`), không watch: `GAME_TEST=1 PERF_LOG=1 PORT=<cổng_trống> npm start --prefix server` (chạy nền, ghi log ra file trong thư mục artifact). Đo heap thì thêm `NODE_OPTIONS=--inspect=127.0.0.1:0` (không dùng 9333 là CDP Chrome của phiên khác).
+- Bản đồ ×8 (11.3 / 11.5) là mặc định; đo bản cũ để so thì server và bot cùng `MAP_V1=<mapId>,…|all`. Kiểm nhanh bản ×8 bằng `BOT_ONLY=bigmap SERVER_URL=http://localhost:<cổng_trống> npm run bot --prefix client`.
 - **Bot tải** là script riêng ở thư mục artifact (không đưa vào repo), import `colyseus.js` từ `client/node_modules`, làm theo luồng của `bot()` / `enter()` trong `client/scripts/bot-test.mjs`: `POST /api/login {name, password}` → `/api/looks` → `/api/awaken` → `new Client(WS).joinOrCreate("map", {token, mapId})`. Đưa tới bản đồ ×8 bằng hook `test {op: "warp", mapId, x, y}`, rải vị trí. Mỗi bot gửi `input` hướng ngẫu nhiên mỗi 0,5–2 giây, thỉnh thoảng `attack` / `skill`.
 - Bot tải **không** gửi `test {op: "view", all: true}` (tắt lọc view của bot kiểm thử), nếu không sẽ đo sai băng thông.
 - Ghi lại: commit, số bot, cách rải (đều / theo nhóm), máy, có Chrome / bot khác chạy cùng không (nhiễu lớn).
@@ -55,4 +55,4 @@ Mỗi 5–10 phút ghi một dòng: phút, dòng `[perf]` gần nhất (`tick`, 
 - Profile CPU qua `--inspect` (Chrome → Performance / Profiler) trong 30 giây có tải. Nghi trước: vòng lặp duyệt mọi hồn thú / hồn sư thay vì `beastsNear` / lưới không gian; hồn thú không ngủ (`awake` gần bằng `beasts` khi người chơi tụ một chỗ là bất thường); cấp phát mảng / object mới mỗi nhịp; `JSON.stringify` / `structuredClone` trong `tick`.
 
 ## 6. Báo cáo
-Bảng số theo thời gian (mục 3), so với mốc mục 1, kết luận **Đạt / Không đạt / Chưa đo (thiếu gì)**, nghi phạm kèm file:dòng. Ghi vào mô tả PR (mục Kiểm thử) hoặc comment issue; log thô và script bot tải để ở thư mục artifact, không commit. Tắt đúng các tiến trình mình đã bật.
+Bảng số theo thời gian (mục 3), so với mốc mục 1, kết luận **Đạt / Không đạt / Chưa đo (thiếu gì)**, nghi phạm kèm file:dòng. Ghi vào `docs/tech/hieu-nang-soak.md` hoặc báo cáo cục bộ; log thô và script bot tải để ở thư mục artifact, không commit. Tắt đúng các tiến trình mình đã bật.

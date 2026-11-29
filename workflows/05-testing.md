@@ -4,18 +4,18 @@ Ba tầng, nhanh tới chậm. Mỗi tầng chặn một loại lỗi và có ch
 
 | Tầng | Chặn gì | Chạy ở đâu | Thời gian |
 |---|---|---|---|
-| Lệnh `check` + hook | Lỗi kiểu / cấu hình / dữ liệu tĩnh | Máy dev (sau mỗi lần sửa) + pre-commit + CI | giây → phút |
-| Bài kiểm thử hành vi (bot) | Luồng chơi hỏng, hồi quy | Máy dev (chọn nhóm) + CI | phút |
-| Soát bằng người / agent (review) | Sai thiết kế, lỗ hổng, sai phạm vi | [04-review-code.md](04-review-code.md) | — |
+| Lệnh `check` + hook | Lỗi kiểu / cấu hình / dữ liệu tĩnh | Máy dev (sau mỗi lần sửa) + pre-commit | giây → phút |
+| Bài kiểm thử đơn vị (`test:unit`, `test:audio`) | Hồi quy logic server, client, công cụ asset & âm thanh | Máy dev trước khi gộp `main` | giây → phút |
+| Bài kiểm thử hành vi (`bot:local`) | Luồng chơi hỏng, hồi quy gameplay | Máy dev (chọn nhóm `--only` / `--part`, thêm `--pg` khi đổi SQL) | phút |
 
 ## Áp dụng chung
 
 ### 1. Một lệnh `check` duy nhất + hook
 
-- Dự án có **một lệnh** gom mọi kiểm tĩnh (typecheck, validate dữ liệu, kiểm file sinh tự động). Agent chạy lệnh đó **sau mỗi thay đổi**; CI chạy lại đúng lệnh đó, không lệnh riêng khác.
+- Dự án có **một lệnh** gom mọi kiểm tĩnh (typecheck, validate dữ liệu, kiểm file sinh tự động). Agent chạy lệnh đó **sau mỗi thay đổi** và trước khi gộp về `main` (quy trình Local-First, không chờ GitHub Actions PR preview).
 - **Git pre-commit hook** chỉ kiểm file đã stage (nhanh), bật một lần bằng một lệnh (`git config core.hooksPath .githooks`). Không bỏ qua bằng `--no-verify`.
 - **Hook của agent** (Claude Code `PostToolUse` sau Edit / Write) chạy kiểm nhẹ sau mỗi lần agent sửa file để lỗi hiện ra ngay.
-- **Bẫy:** worktree mới chưa có `node_modules` thì lệnh check in "bỏ qua, chưa cài thư viện" mà **vẫn thoát 0**. Cài thư viện trước rồi mới tin kết quả.
+- **Fail-closed:** worktree mới chưa có `node_modules` thì `tools/core/check.mjs` báo lỗi và thoát mã 1 (không lặng lẽ thoát 0). Cài thư viện bằng `npm run install:all` trước khi chạy kiểm.
 
 ### 2. Bài kiểm thử hành vi (ở đây là bot) chạy một cách duy nhất
 
@@ -27,26 +27,14 @@ Nếu kiểm thử cần server / cơ sở dữ liệu / trình duyệt, **đón
 - một **cơ sở dữ liệu chung cho cả máy** (mỗi lượt một database riêng, xóa khi xong) thay vì mỗi agent một bản;
 - chạy **một nhóm** bài (`--only <nhóm>`) để phản hồi nhanh; bài đầy đủ (rất lâu) để CI lo.
 
-### 3. CI: hai job, cấu trúc nên chép
+### 3. Quy trình kiểm cục bộ (Local-First)
 
-```mermaid
-flowchart LR
-    PR[PR vào main / push main] --> CB[check-build<br/>ubuntu + windows<br/>npm ci, check, build]
-    PR --> B1[bot nhóm 1]
-    PR --> B2[bot nhóm 2]
-    PR --> B3[bot nhóm 3]
-    PR --> B4[bot nhóm 4]
-    PR --> B5[bot nhóm 5]
-    PR --> B6[bot nhóm 6]
-    B1 & B2 & B3 & B4 & B5 & B6 --> BR[bot-ram<br/>gộp 6 nhóm thành 1 status]
-```
-
-- **`check-build`**: cài đúng theo lockfile (`npm ci`), chạy lệnh check, build. Chạy trên cả hệ điều hành người dùng dùng.
-- **`bot-ram`**: bài đầy đủ quá dài cho một job → **chia nhóm song song** (ma trận `BOT_PART`), mỗi nhóm một server mới; một job cuối gộp thành **một** status check để nhìn một chỗ. Mỗi bước bot có timeout riêng để treo thì vẫn còn log và artifact.
-- **Đồng thời**: push mới lên cùng PR thì hủy lượt cũ (`concurrency … cancel-in-progress` chỉ cho PR; trên nhánh chính mỗi commit một nhóm riêng).
-- Ghim action theo SHA đầy đủ (kèm chú thích phiên bản), `permissions: contents: read`, `persist-credentials: false`.
-- Phần nào thuộc nhóm nào **khai báo ở một chỗ** trong file bot; bài mới thêm vào nhóm đang nhẹ nhất theo dòng thời gian từng phần mà mỗi nhóm in ra.
-- Reviewer đọc CI thay vì chạy lại: `gh pr checks <N>`, `gh run view <run-id>` (số ✓ / ✗ / ⚠ từng nhóm), `gh run view <run-id> --log-failed`. Head chưa có lượt xong (đang chạy / bị hủy) thì **chờ lượt mới**.
+Từ 2026-11, repo đã **bỏ GitHub Actions PR/preview CI** để tránh chờ đợi và tốn phút runner. Toàn bộ chất lượng được kiểm trực tiếp ở máy dev trước khi gộp nhánh vào `main`:
+1. `npm run check` — 18 bài kiểm tĩnh (typecheck, validate sprite, audio, bản đồ, tài liệu, v.v.).
+2. `npm run build` — build bản phát hành client (`tsc + vite`).
+3. `npm run test:unit` & `npm run test:audio` — kiểm thử đơn vị toàn dự án.
+4. `npm run bot:local -- --only <nhóm>` (thêm `--pg` khi đổi server/SQL; hoặc `--part 1..6` khi sửa cốt lõi).
+5. Khi cần deploy sản phẩm lên VPS, chủ repo bấm tay **Release** (`workflow_dispatch`) hoặc **Promote** trên GitHub Actions.
 
 ### 4. Bài thử chập chờn
 
@@ -95,9 +83,11 @@ PR đổi giao diện / sprite **bắt buộc có ảnh trước / sau**. Công 
 ### Lệnh
 ```bash
 npm run install:all     # cài thư viện server + client (clone mới / worktree mới)
-npm run hooks           # bật pre-commit (.githooks/pre-commit → node tools/check.mjs --staged), một lần
+npm run hooks           # bật pre-commit (.githooks/pre-commit → node tools/core/check.mjs --staged), một lần
 npm run check           # typecheck server + client, validate sprite, kiểm tiles.json, kiểm audio, kiểm bản đồ
 npm run build           # build client (tsc + vite)
+npm run test:unit       # kiểm thử đơn vị toàn repo (assets, luong, server, client)
+npm run test:audio      # kiểm thử SFX & nhạc nền
 
 npm run bot:local -- --only <nhóm>            # một nhóm, RAM, cổng trống, tự dọn
 npm run bot:local -- --only <nhóm> --pg       # thêm PostgreSQL chung (bắt buộc khi đổi SQL / db.ts)
@@ -115,8 +105,7 @@ npm run test:accounts --prefix server
 - `bot:local` build server một lần (esbuild, cache theo hash nguồn), chạy `node` với trần heap 768 MB, `GAME_TEST=1`, cổng trống, state sạch; tối đa **2 lượt cùng lúc trên cả máy** (khóa ở thư mục tạm); PostgreSQL chung cổng 5433, mỗi lượt một database riêng (`soulbot_<phiên>_<pid>`, có dấu `COMMENT ON DATABASE` để công cụ chỉ dọn đúng thứ của nó), **bật server hai lần liên tiếp** (migration phải chạy lại an toàn).
 - `GAME_TEST=1` bật hook `test` cho bot; lịch boss đứng yên ở 12:00 giờ Việt Nam trừ khi `--env BOSS_CLOCK=HH:MM` (hoặc `real`).
 - **Không** dùng `npm run dev:server` để chạy bot (`tsx watch` sinh tiến trình cha tự bật lại server); không tự bật embedded-postgres riêng.
-- CI `.github/workflows/check.yml`: `check-build` (ubuntu + Windows) và `bot-ram` (6 nhóm `bot-ram (nhóm 1..6)` + job gộp `bot-ram`; nhóm 1 chạy thêm `test:predict`, `test:ratelimit`, `test:accounts` và lượt nhiều kênh). Bot đầy đủ ~35 phút → mỗi nhóm ~7–8 phút; bước bot quá 12 phút coi là treo. Chạy lại một nhóm ở Linux / macOS: `BOT_PART=2 bash tools/ci/bot-run.sh nhom-2`.
-- CI **không bắt buộc** trong ruleset (chủ repo chốt) nhưng reviewer luôn đọc.
+- Bot đầy đủ chia thành 6 phần (`--part 1..6`), chạy cục bộ qua `npm run bot:local -- --part <1..6>`.
 - Bot không assert mọi thứ: đọc output (dòng ✗ là lỗi, ⚠ là bị bỏ qua) và log server. Luồng mới thì thêm vào `client/scripts/bot-test.mjs`, gắn đúng một nhóm trong `INLINE` / `STANDALONE`.
 - **Ví dụ sửa chập chờn thật:** bài `tideTest` chờ "hết gầm" bằng sleep cố định → thay bằng chờ điều kiện có hạn chót + chẩn đoán trong dòng ✗ (#364); phần đầu chung `ra khỏi làng để thử tiên cơ` trượt chập chờn → đọc chẩn đoán, tìm chỗ chờ theo giờ (#368). Chi tiết ca cũ nằm trong skill `bot-flakiness` (PR #28, #36, #71, #140).
 - **Ảnh trước / sau:** script mẫu `run<N>.sh` + `shot<N>.mjs` trong thư mục artifact của từng phiên; Chrome luôn `--mute-audio`, cổng CDP riêng, không dùng `9333`.

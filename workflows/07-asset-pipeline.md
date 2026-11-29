@@ -62,18 +62,18 @@ Chuỗi node: Checkpoint (SDXL) → LoRA pixel-art (1,1; trong chế độ LCM l
 
 ## Ở Soul Land
 
-- **Mục tiêu hình:** isometric kiểu thế giới cổ điển, ô logic là thoi **32×16** (ô lớn 64×32 phủ 2×2), pixel art nét hơn 48×48, ánh sáng / chiều sâu. Quy tắc ở `docs/art/quy-cach-isometric.md`, nguồn và giấy phép ở `docs/art/nguon-giay-phep.md`; quy cách chi tiết (sheet, key, thư mục) ở `tools/assets/README.md`; thao tác ở skill `asset-gen` (phần 10 là ComfyUI).
-- **Công cụ trong repo (`tools/assets/`):** `comfy-guide.mjs` (ảnh dẫn khối isometric đúng phép chiếu), `comfy-key.mjs` (tách nền, `--shadow`, `--holes`, `--diamond 128` chiếu thoi), `gemini-import.mjs` (nhập về khung / bảng màu), `iso-build.mjs ground|prop` (đưa vào game), `validate.mjs --register` (ghi `art/CREDITS.md`), `preview.mjs` / `iso-preview.mjs` (soát cạnh asset cùng vùng).
+- **Mục tiêu hình:** isometric kiểu thế giới cổ điển, ô logic là thoi **32×16** (ô lớn 64×32 phủ 2×2), pixel art nét hơn 48×48, ánh sáng / chiều sâu. Quy tắc ở `docs/art/quy-cach-isometric.md`, nguồn và giấy phép ở `docs/art/nguon-giay-phep.md`; kiến trúc công cụ ở `tools/README.md`; quy cách chi tiết ở `tools/assets/shared/README.md`; thao tác ở skill `asset-gen`. Kho ảnh nguồn dung lượng lớn (~2,1 GB) lưu ngoài Git tại `../Soul_Land_ArtSrc` (ghi đè qua `ART_SRC_DIR`, lập chỉ mục bằng `tools/external/assetcat/`).
+- **Công cụ trong repo (`tools/`):** `tools/assets/map/comfy-guide.mjs` (ảnh dẫn khối isometric đúng phép chiếu), `tools/assets/map/comfy-key.mjs` (tách nền, `--shadow`, `--holes`, `--diamond 128` chiếu thoi), `tools/assets/shared/gemini-import.mjs` (nhập về khung / bảng màu), `tools/assets/map/iso-build.mjs ground|prop` (đưa vào game), `tools/assets/shared/validate.mjs --register` (ghi `art/CREDITS.md`), `tools/assets/shared/preview.mjs` / `tools/assets/map/iso-preview.mjs` (soát cạnh asset cùng vùng).
 - **Lệnh mẫu** (thay `<art>`, `<tmp>` bằng thư mục artifact / tạm của phiên):
 
 ```bash
-node tools/assets/comfy-guide.mjs <art>/dan_nha.png --w 3 --d 2.2 --h 1.25 --roof 1.6
+node tools/assets/map/comfy-guide.mjs <art>/dan_nha.png --w 3 --d 2.2 --h 1.25 --roof 1.6
 # rồi: generate_pixel_art(prompt, output_path, init_image="<art>/dan_nha.png", denoise=0.75, mode="lcm", raw_path=…)
-node tools/assets/comfy-key.mjs <art>/den_long_101.png <tmp>/den_long.png --shadow --holes 20
-node tools/assets/comfy-key.mjs <art>/o_co_101.png <tmp>/o_co.png --diamond 128
-node tools/assets/gemini-import.mjs --kind tile   --cell 1 --logo off --grid 1x1 --names co_rung_moi --out <tmp>/tile <tmp>/o_co.png
-node tools/assets/gemini-import.mjs --kind object --size 48x96 --cell 1 --logo off --grid 1x1 --names den_long_da --out <tmp>/obj <tmp>/den_long.png
-node tools/assets/gemini-import.mjs --kind item   --cell 1 --logo off --grid 1x1 --names hoi_thanh_phu --out <tmp>/item <tmp>/phu.png
+node tools/assets/map/comfy-key.mjs <art>/den_long_101.png <tmp>/den_long.png --shadow --holes 20
+node tools/assets/map/comfy-key.mjs <art>/o_co_101.png <tmp>/o_co.png --diamond 128
+node tools/assets/shared/gemini-import.mjs --kind tile   --cell 1 --logo off --grid 1x1 --names co_rung_moi --out <tmp>/tile <tmp>/o_co.png
+node tools/assets/shared/gemini-import.mjs --kind object --size 48x96 --cell 1 --logo off --grid 1x1 --names den_long_da --out <tmp>/obj <tmp>/den_long.png
+node tools/assets/shared/gemini-import.mjs --kind item   --cell 1 --logo off --grid 1x1 --names hoi_thanh_phu --out <tmp>/item <tmp>/phu.png
 ```
 
 - **Prompt tả hình thay vì gọi tên:** "Hồi Thành Phù" → `one vertical strip of yellow paper with red ink rune symbols and a red seal stamp`; "Phong Lang" → `grey wind wolf, slate grey fur with pale blue-white wind-swept tufts`; kiến trúc → `ancient chinese village house, curved grey clay tile roof with upturned eave corners`.

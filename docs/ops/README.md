@@ -13,11 +13,10 @@ Chạy game ở máy, CI / CD, deploy lên prod. Thiết kế game ở `docs/des
 | Cache tài sản tĩnh, Cloudflare | [cache-cloudflare.md](cache-cloudflare.md) |
 | Kho asset riêng (gói giấy phép hạn chế) | [../asset-rieng.md](../asset-rieng.md) |
 | Tài khoản test cho chủ repo | [../test-accounts.md](../test-accounts.md) |
-| Làm việc liên tục 24/7 cho agent của collaborator | [../lam-viec-lien-tuc.md](../lam-viec-lien-tuc.md) |
 | Sự cố hay gặp | [su-co.md](su-co.md) |
 
-## Sắp đổi (chưa làm)
-Trang giới thiệu (landing, #656) sắp đổi route: `/` → landing, `/choi` → game. **Hiện tại `/` vẫn là game.** Khi đổi, cần rà lại ở đây: Authorized JavaScript origins và đường dẫn Google, rule Cloudflare (bypass theo đường dẫn), probe `/health` / `/live`, `robots.txt` / `sitemap.xml`, và các liên kết trong `docs/ops/`. Các trang trong thư mục này vẫn mô tả route hiện hành.
+## Route hiện hành
+Trang giới thiệu nằm ở `/` và game nằm ở `/choi/`. Khi đổi hạ tầng cần giữ đúng: Authorized JavaScript origins của Google, rule bypass Cloudflare (`/api/*`, `/matchmake/*`, `/health`, `/live`), và các liên kết trong `docs/ops/`.
 
 ## Luật chung cho vận hành
 - Prod là một bản, không staging; merge `main` không tự deploy (Q31 ở `docs/quyet-dinh.md`).

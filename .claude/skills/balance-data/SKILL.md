@@ -30,15 +30,17 @@ description: Quy tắc cho số liệu cân bằng game (niên hạn, chỉ số
 | Tổ đội, đấu trường (5.9) | `PARTY_MAX`, `PARTY_XP_RANGE`, `PARTY_XP_BONUS` / `partyXpShare`, `PARTY_BUFF_R`, `PARTY_BUFF_MULT`, `PARTY_BUFF_SKIP`, `COPY_R`, `COPY_WINDOW`, `PARTY_INVITE_SECS`, `PARTY_OFFLINE_SECS`, `ARENA_MAP`, `ARENA`, `ARENA_SHARDS`, `SHARD_BUY` / `shardBuyPrice` / `shardBuyCost` (Thương hội đổi mảnh), `eloAfter`, `arenaWindow`, `arenaPairs`, `arenaRanked` |
 | Cộng minh (5.10) | `RESONANCE`, `RES_VOHON_LEVEL`, `RES_BONE_ENHANCE`, `RES_CORE_STARS`, `resonanceProgress` / `resonanceLevels` / `resonanceBonus` |
 | Ngoại hình (5.11) | `SEXES`, `HAIR_STYLES`, `HAIR_COLORS`, `OUTFIT_COLORS`, `SKIN_TONES`, `DEFAULT_LOOKS`, `parseLooks`, `DIRS4` / `dir4` |
+| Trang bị (5.15) | `EQUIP_SLOTS`, `EQUIP_TIERS`, `EQUIP_STONES`, `EQUIP_CHARM`, `EQUIP_ESSENCE`, `EQUIP_SOUL`, các hàm tính chỉ số / cường hóa trang bị |
+| Bí Cảnh, Phúc Lợi, Thành Tựu, Danh Hiệu, Thư (5.20–5.24) | Tra đúng bảng hằng tương ứng cuối `shared/data.ts` (và các module tách dưới `shared/`) trước khi thêm hằng mới |
 | Chung | `TILE`, `TICK_RATE` |
 
 ## Quy tắc
 1. **Đối chiếu file thiết kế tương ứng** ở `docs/design/` (tra `GAME_DESIGN.md` mục lục; quyết định chủ repo ở `docs/quyet-dinh.md`) trước khi đặt số. Số khác thiết kế có chủ đích thì ghi lý do (chú thích tiếng Việt cạnh hằng số) và sửa luôn mô tả cơ chế trong file thiết kế nếu cơ chế đổi.
 2. **Mã cố định:** `VOHON[].id` (lưu ở `vohons`), `BEASTS[].id`, `BOSSES[].id`, `MAPS`, `NPCS`, `ITEMS` (`items.code`), `HERBS`, `CORE_SETS`, mã nhiệm vụ… dùng trong DB và file Tiled; không bao giờ đổi hoặc xóa mã đã dùng. Thứ tự mảng dùng để đồng bộ (`p.vh`, `b.species`, bit trạng thái), nên **thêm phần tử mới vào cuối**.
-3. Thêm võ hồn: một mục `VOHON` (cuối mảng), `VOHON_SKILLS` (vòng 1–4), `TIEN_CO_RIENG`, `VOHON_SKILLS_HIGH` (vòng 5, 6, 8, 9, 10), `CHAN_THAN` (kèm `skill`); cập nhật bảng võ hồn ở mục 5.1 và bảng dạng phụ thể ở `tools/assets/README.md`. Thêm loài hồn thú: `BEASTS` (cuối), `BEAST_SKILLS` nếu có từ `BEAST_SKILL_YEARS` năm, `BONE_SKILLS`.
+3. Thêm võ hồn: một mục `VOHON` (cuối mảng), `VOHON_SKILLS` (vòng 1–4), `TIEN_CO_RIENG`, `VOHON_SKILLS_HIGH` (vòng 5, 6, 8, 9, 10), `CHAN_THAN` (kèm `skill`); cập nhật bảng võ hồn ở mục 5.1 và bảng dạng phụ thể ở `tools/assets/shared/README.md`. Thêm loài hồn thú: `BEASTS` (cuối), `BEAST_SKILLS` nếu có từ `BEAST_SKILL_YEARS` năm, `BONE_SKILLS`.
 4. Dùng đúng tên gốc Đấu La (võ hồn, chủ nhân, hồn thú, lưu phái).
 5. `MapRoom.ts` còn vài số viết thẳng. Việc đang làm chạm tới số nào thì chuyển số đó vào `shared/data.ts` trong cùng thay đổi; không gom hết ngoài phạm vi việc được giao.
 6. Hàm trong `data.ts` là hàm thuần (không trạng thái, không `Math.random()`; hàm cần ngẫu nhiên nhận số / hàm ngẫu nhiên do server truyền) để client dùng khi hiển thị. Quyết định kết quả chỉ ở server.
 
 ## Xong thì
-`npm run check` (đổi `shared/` typecheck cả server lẫn client và chạy validate sprite), rồi bot test với server `GAME_TEST=1`.
+`npm run check` (đổi `shared/` typecheck cả server lẫn client và chạy validate sprite), `npm run test:unit`, rồi chạy bot cục bộ `npm run bot:local -- --only <nhóm>`.
