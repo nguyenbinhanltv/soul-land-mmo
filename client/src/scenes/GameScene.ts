@@ -62,6 +62,8 @@ import { rallyLeft } from "../../../shared/rally.ts";
 import { addRally, pruneRallies, getRallies } from "../rally.ts";
 import { Crowd, lpcPreloader, type CrowdMap } from "../crowd.ts";
 import { LpcRig } from "../lpcRig.ts";
+import { CustomRigV2, MECHA_TIER_KEYS, hasCustomRigV2, type CharV2Anim, type DkTierNum, type MechaTierKey } from "../charRenderer.ts";
+import { CULTIVATION_PATHS, type CultivationPathId, type GenderId } from "../../../shared/sandboxPaths.ts";
 import { solidGrid, clampDir, isSolidTile, type SolidGrid } from "../../../shared/move.ts";
 import { campMerchantSpot } from "../../../shared/camp.ts";
 import { hoaDanSpot } from "../../../shared/hoaDan.ts";
@@ -114,6 +116,8 @@ interface PView {
   wx: number; wy: number;                   // vị trí vẽ theo tọa độ thế giới (nội suy / dự đoán); root đặt ở hình chiếu của điểm này
   face: Dir8;                               // hướng nhìn 8 phía trên màn hình theo hướng đi (10.1)
   body: Sprite; vb: Sprite; vf: Sprite;
+  rigV2: CustomRigV2;                       // nhân vật chính mới v2 (Phương án B 128×128, Q61): hiện thay thế `body` LPC khi đã có sheet
+  v2ActTag: string;                         // mốc kích hoạt hoạt ảnh một lần cho rigV2
   ringsB: Phaser.GameObjects.Container; ringsF: Phaser.GameObjects.Container;
   label: Phaser.GameObjects.Text; title: Phaser.GameObjects.Text; tongT: Phaser.GameObjects.Text; autoT: Phaser.GameObjects.Text; // tongT: tên tông môn dưới tên (#196)
   looks: string; vh: number; rings: string; playing: string;
@@ -437,10 +441,28 @@ export class GameScene extends Phaser.Scene {
   /** Độ lệch đang VẼ của nhãn so với chỗ gốc trên đầu (đuổi theo ô đích của bộ xếp nhãn, #1064) và mốc khung trước. */
   nameplateShown = new Map<string, { dx: number; up: number }>(); nameplateT = 0;
 
+  onSandboxReady?: (scene: GameScene) => void;
+  /** Ghi đè hiển thị Con Đường + Giới tính + Cơ Giáp + Đấu Khải của chính mình khi đang thử trong Phòng Tập Dev. */
+  sandboxPathOverride: {
+    path: CultivationPathId;
+    gender: GenderId;
+    mechaActive?: boolean;
+    mechaTier?: number;
+    dauKhaiActive?: boolean;
+    armorTier?: number;
+  } | null = null;
+  /** Kích hoạt nhanh 1 động tác CustomRigV2 (attack/cast/ult/dash/parry) cho nhân vật chính. */
+  triggerSelfV2Anim(anim: "attack" | "cast" | "ult" | "dash" | "parry") {
+    const v = this.players.get(this.me);
+    if (!v) return;
+    v.act = { anim: anim === "attack" ? "attack" : "cast", t0: this.time.now };
+    if (anim === "ult" || anim === "dash" || anim === "parry") v.v2ActTag = `${anim}:${this.time.now}`;
+  }
   constructor() { super("game"); }
-  init(data: { room: Room<any>; mapId: string; onTravel: (mapId: string, roomId: string | null) => void; onArena: (roomId: string, watch?: boolean, kind?: "bicanh") => void; onBack: () => void; watch?: boolean }) {
+  init(data: { room: Room<any>; mapId: string; onTravel: (mapId: string, roomId: string | null) => void; onArena: (roomId: string, watch?: boolean, kind?: "bicanh") => void; onBack: () => void; watch?: boolean; onSandboxReady?: (scene: GameScene) => void }) {
     this.room = data.room; this.mapId = data.mapId; this.me = data.room.sessionId; this.onTravel = data.onTravel;
     this.onArena = data.onArena; this.onBack = data.onBack; this.isArena = MAPS[data.mapId]?.kind === "arena"; this.watching = this.isArena && !!data.watch;
+    this.onSandboxReady = data.onSandboxReady;
     this.wpHere = null; // trận truyền tống đang đứng thuộc phòng cũ; phòng mới tự báo `wp here` khi đổi key
     hud.resetChannels(); // danh sách kênh của phòng trước không còn đúng
     // Scene tắt (đổi bản đồ, vào / ra sân đấu): bỏ các hộp gắn với bản đồ cũ (cổng, gợi ý / hộp thoại NPC, trường đấu).
@@ -601,6 +623,7 @@ export class GameScene extends Phaser.Scene {
     this.setupMessages();
     document.getElementById("hud")!.hidden = false;
     document.body.classList.add("playing");
+    this.onSandboxReady?.(this);
   }
 
   /** Cổng: khung sáng nhấp nháy và tên bản đồ đích (server mới quyết định có cho đi hay không). */
@@ -1862,9 +1885,53 @@ export class GameScene extends Phaser.Scene {
     if (v && d) v.lock = { face: d, until: this.time.now + honsuAnimMs("attack") };
   }
 
-  // ---------- G1 (#392): cảm giác đánh (chỉ hiển thị cục bộ) ----------
+  // ---------- G1 (#392) & G4 (v2): cảm giác đánh & Camera Look-ahead / Directional Kick ----------
   /** Rung màn hình theo mức hiệu ứng (Thấp / Giảm chuyển động: không rung). */
   shakeEnd = 0; shakeInt = 0; flashTimes: number[] = [];
+  private camLookX = 0; private camLookY = 0; private camKickX = 0; private camKickY = 0;
+  private camPrevX = 0; private camPrevY = 0; private camHasPrev = false;
+
+  /** Giật camera lệch theo đúng vector hướng đòn đánh (dx, dy trong tọa độ thế giới) rồi đàn hồi êm về 0. */
+  kickCamera(dx: number, dy: number, strength = 6) {
+    const k = shakeK();
+    if (k <= 0 || strength <= 0) return;
+    const sc = W2S(dx, dy);
+    const L = Math.hypot(sc.x, sc.y) || 1;
+    const cap = Math.min(18, strength * k);
+    this.camKickX = Math.max(-18, Math.min(18, this.camKickX + (sc.x / L) * cap));
+    this.camKickY = Math.max(-14, Math.min(14, this.camKickY + (sc.y / L) * cap * 0.75));
+  }
+
+  /** Cập nhật Camera Look-ahead mượt theo vận tốc di chuyển + đàn hồi giật hướng đòn (G4). */
+  private updateCameraFeel(dt: number) {
+    const meV = this.players.get(this.me);
+    if (!meV || this.watching) return;
+    let vx = 0, vy = 0;
+    if (this.camHasPrev && dt > 0.001) {
+      vx = (meV.root.x - this.camPrevX) / dt;
+      vy = (meV.root.y - this.camPrevY) / dt;
+    }
+    this.camPrevX = meV.root.x;
+    this.camPrevY = meV.root.y;
+    this.camHasPrev = true;
+
+    const lookOn = !fxPrefs.reduce;
+    const spd = Math.hypot(vx, vy);
+    const tx = lookOn && spd > 18 ? Math.max(-22, Math.min(22, (vx / Math.max(80, spd)) * 18)) : 0;
+    const ty = lookOn && spd > 18 ? Math.max(-14, Math.min(14, (vy / Math.max(80, spd)) * 12)) : 0;
+    const ease = 1 - Math.exp(-dt * 4.5);
+    this.camLookX += (tx - this.camLookX) * ease;
+    this.camLookY += (ty - this.camLookY) * ease;
+
+    const decay = Math.exp(-dt * 18);
+    this.camKickX *= decay;
+    this.camKickY *= decay;
+    if (Math.abs(this.camKickX) < 0.05) this.camKickX = 0;
+    if (Math.abs(this.camKickY) < 0.05) this.camKickY = 0;
+
+    this.cameras.main.setFollowOffset(-(this.camLookX + this.camKickX), -(this.camLookY + this.camKickY));
+  }
+
   shake(ms: number, intensity: number) {
     const k = shakeK(); if (k <= 0) return;
     const now = performance.now(), i = intensity * k;
@@ -2993,6 +3060,7 @@ export class GameScene extends Phaser.Scene {
     fxGov.feed(delta, fxPrefs.level);
     this.endHitstop(performance.now()); this.fxp.update(this.hitstopEnd ? dt * 0.06 : dt); this.svis.sheets.update(this.hitstopEnd ? delta * 0.06 : delta);
     this.sendInput();
+    this.updateCameraFeel(dt);
     this.crowd?.update(dt);
     this.lpc.step();
     const lerp = Math.min(1, dt * 14);
@@ -3007,9 +3075,10 @@ export class GameScene extends Phaser.Scene {
         // Gốc và hệ số phóng từng lớp đặt theo texture (fitHonsuLayer) mỗi khi đổi texture (thân LPC 64×64, phụ thể 96×96 hoặc 48×48 vẽ bằng code).
         const layer = () => this.make.sprite({ key: "hs_shadow" }, false);
         const vb = layer(), body = layer(), vf = layer();
-        for (const s of [vb, body, vf]) this.light.entity(s);
+        const rigV2 = new CustomRigV2(this);
+        for (const s of [vb, body, rigV2.sprite, vf]) this.light.entity(s);
         const ringsB = this.make.container({}, false), ringsF = this.make.container({}, false), at = W2S(p.x, p.y);
-        const root = this.add.container(at.x, at.y, [this.make.image({ key: "hs_shadow" }, false), ringsB, vb, body, vf, ringsF]).setScale(SPR);
+        const root = this.add.container(at.x, at.y, [this.make.image({ key: "hs_shadow" }, false), ringsB, vb, body, rigV2.sprite, vf, ringsF]).setScale(SPR);
         const label = this.add.text(at.x, at.y - HEAD, p.name, {
           fontFamily: '"Be Vietnam Pro", "Galmuri 11", system-ui, sans-serif', fontSize: "7px", fontStyle: "600",
           color: id === this.me ? "#ffe9a0" : "#ffffff", stroke: "#000", strokeThickness: 2, resolution: 8,
@@ -3026,7 +3095,7 @@ export class GameScene extends Phaser.Scene {
           fontFamily: '"Be Vietnam Pro", "Galmuri 11", system-ui, sans-serif', fontSize: "5px", fontStyle: "700",
           color: "#86e0b0", stroke: "#000", strokeThickness: 2, resolution: 8,
         }).setOrigin(0.5, 1).setDepth(99985);
-        v = { root, wx: p.x, wy: p.y, face: "s", body, vb, vf, ringsB, ringsF, label, title, tongT, autoT, looks: "", vh: -1, vhAnim: null, vhBlank: [false, false], rings: "", playing: "", lpcKey: "", lpcFace: { shown: null, pend: null },
+        v = { root, wx: p.x, wy: p.y, face: "s", body, vb, vf, rigV2, v2ActTag: "", ringsB, ringsF, label, title, tongT, autoT, looks: "", vh: -1, vhAnim: null, vhBlank: [false, false], rings: "", playing: "", lpcKey: "", lpcFace: { shown: null, pend: null },
           act: null, hurtT: -1e9, lit: null, halo: null, ringY: [], fly: null, lock: null };
         this.players.set(id, v);
         if (id === this.me) this.cameras.main.startFollow(root, true, 0.2, 0.2);
@@ -3053,14 +3122,20 @@ export class GameScene extends Phaser.Scene {
       else { v.wx += (p.x - v.wx) * lerp; v.wy += (p.y - v.wy) * lerp; }
       const at = W2S(v.wx, v.wy);
       root.setPosition(at.x, at.y).setDepth(at.y);
-      // Ngoại hình hồn sư (chuỗi `lpc`, áo / mũ trang bị đè lên) và võ hồn ra trận đồng bộ từ server, ai cũng thấy; thân là texture ghép
-      // lúc chạy, áo và tóc đã nằm trong đó. Dữ liệu lạ (preset sót) được gearLpc đổi sang LPC (HL3 #572).
-      const lpcStr = gearLpc(p);
-      if (lpcStr !== v.looks) {
-        v.looks = lpcStr; v.playing = "";
-        if (v.lpcKey) { this.lpc.release(v.lpcKey); v.lpcKey = ""; }
-        const lk = this.lpc.acquire(lpcStr);
-        if (lk) { v.lpcKey = lk; v.lpcFace = { shown: null, pend: null }; fitHonsuLayer(v.body.setTexture(lk)); }
+      // Nhân vật chính v2 (Phương án B 128×128, Q61): khi đã có sheet CustomRigV2 cho (path, gender) thì KHÔNG ghép thân LPC open-source cũ (tiết kiệm RAM/CPU).
+      const sbOvU = id === this.me ? this.sandboxPathOverride : null;
+      const pPathId: CultivationPathId = sbOvU?.path ?? (CULTIVATION_PATHS[p.path ?? 0]?.id ?? "hon_su");
+      const pGender: GenderId = sbOvU?.gender ?? (p.sex === 1 ? "female" : "male");
+      if (hasCustomRigV2(this, pPathId, pGender)) {
+        if (v.lpcKey) { this.lpc.release(v.lpcKey); v.lpcKey = ""; v.looks = ""; }
+      } else {
+        const lpcStr = gearLpc(p);
+        if (lpcStr !== v.looks) {
+          v.looks = lpcStr; v.playing = "";
+          if (v.lpcKey) { this.lpc.release(v.lpcKey); v.lpcKey = ""; }
+          const lk = this.lpc.acquire(lpcStr);
+          if (lk) { v.lpcKey = lk; v.lpcFace = { shown: null, pend: null }; fitHonsuLayer(v.body.setTexture(lk)); }
+        }
       }
       if (p.vh !== v.vh) {
         // Phụ thể tải lười: chưa tới thì giữ v.vh cũ (hỏi lại khung sau) và animatePlayer ẩn hai lớp; không có ảnh thật thì vẽ bằng code như cũ.
@@ -3529,16 +3604,57 @@ export class GameScene extends Phaser.Scene {
    * animation `walk` (11.1; các animation khác giữ nhịp vẽ vì thời lượng đòn đánh / hồn kỹ tính theo honsuAnimMs).
    */
   animatePlayer(id: string, v: PView, p: any, time: number, moving: boolean, spd = WALK_ANIM_SPEED) {
-    const sheet = v.lpcKey; if (!sheet) return;
     if (v.act && time >= v.act.t0 + honsuAnimMs(v.act.anim)) v.act = null;
     let anim: HsAnim = p.dead ? "die" : p.absorb > 0 ? "absorb" : v.act?.anim ?? (moving ? "walk" : "idle");
-    // Hoạt ảnh LPC chưa ghép xong (lpcRig.step ghép dần): tạm đứng yên bằng idle, rồi tự chuyển khi xong.
-    if (v.lpcKey && !this.lpc.ready(v.lpcKey, anim) && this.lpc.ready(v.lpcKey, "idle")) anim = "idle";
-    const { key, flip } = honsuAnimKey(sheet, anim, v.lpcFace.shown ?? v.face);
-    const tag = `${key}|${v.act?.anim === anim ? v.act.t0 : ""}`; // đánh liên tiếp thì phát lại từ đầu
-    if (tag !== v.playing) { v.playing = tag; fitHonsuLayer(v.body.play(key)); }
-    v.body.anims.timeScale = anim === "walk" ? Phaser.Math.Clamp(spd / WALK_ANIM_SPEED, WALK_ANIM_SCALE[0], WALK_ANIM_SCALE[1]) : 1;
-    v.body.setFlipX(flip);
+    const sheet = v.lpcKey;
+    let flip = false;
+    if (sheet) {
+      // Hoạt ảnh LPC chưa ghép xong (lpcRig.step ghép dần): tạm đứng yên bằng idle, rồi tự chuyển khi xong.
+      if (!this.lpc.ready(sheet, anim) && this.lpc.ready(sheet, "idle")) anim = "idle";
+      const h = honsuAnimKey(sheet, anim, v.lpcFace.shown ?? v.face);
+      flip = h.flip;
+      const tag = `${h.key}|${v.act?.anim === anim ? v.act.t0 : ""}`; // đánh liên tiếp thì phát lại từ đầu
+      if (tag !== v.playing) { v.playing = tag; fitHonsuLayer(v.body.play(h.key)); }
+      v.body.anims.timeScale = anim === "walk" ? Phaser.Math.Clamp(spd / WALK_ANIM_SPEED, WALK_ANIM_SCALE[0], WALK_ANIM_SCALE[1]) : 1;
+      v.body.setFlipX(flip);
+    }
+    // Nhân vật chính mới v2 (Phương án B 128×128 & Cơ Giáp Khổng Lồ 160×160, Q61): ưu tiên hiển thị thay thế hoàn toàn thân LPC cũ.
+    const sbOv = id === this.me ? this.sandboxPathOverride : null;
+    const pathId: CultivationPathId = sbOv?.path ?? (CULTIVATION_PATHS[p.path ?? 0]?.id ?? "hon_su");
+    const gender: GenderId = sbOv?.gender ?? (p.sex === 1 || /^lpcc_f_/.test(v.lpcKey) ? "female" : "male");
+    const inMecha = sbOv ? !!sbOv.mechaActive : (pathId === "co_giap" && p.pathForm === 3);
+    const mechaTier: MechaTierKey | null = inMecha ? (MECHA_TIER_KEYS[sbOv?.mechaTier ?? (p.pathTier ?? 0)] ?? "hoang") : null;
+    const inDauKhai = sbOv ? !!sbOv.dauKhaiActive : (pathId === "dau_khai" && p.pathForm === 2);
+    const dkRaw = sbOv?.armorTier ?? (p.pathTier || 4);
+    const dauKhaiTier: DkTierNum | null = inDauKhai ? (Math.max(1, Math.min(4, Math.round(dkRaw))) as DkTierNum) : null;
+    const isUltTag = v.v2ActTag.startsWith("ult:") && time - Number(v.v2ActTag.slice(4)) < 650;
+    const isDashTag = v.v2ActTag.startsWith("dash:") && time - Number(v.v2ActTag.slice(5)) < 360;
+    const isParryTag = v.v2ActTag.startsWith("parry:") && time - Number(v.v2ActTag.slice(6)) < 650;
+    const v2Anim: CharV2Anim = p.dead ? "hurt"
+      : isUltTag || (anim === "cast" && (p.ava > 0 || (v.lit && v.lit.i >= 6))) ? "ult"
+      : isDashTag ? "dash"
+      : isParryTag ? "parry"
+      : anim === "attack" ? "attack"
+      : anim === "cast" ? "cast"
+      : anim === "hurt" ? "hurt"
+      : inDauKhai ? "fly"
+      : anim === "walk" ? (spd > WALK_ANIM_SPEED * 1.15 ? "run" : "walk")
+      : "idle";
+    v.rigV2.configure(pathId, gender, mechaTier, dauKhaiTier);
+    if (v.rigV2.active) {
+      const specialTag = isUltTag || isDashTag || isParryTag;
+      const actRestart = !!v.act && v.v2ActTag !== `${v.act.anim}:${v.act.t0}` && !specialTag;
+      if (actRestart && v.act) v.v2ActTag = `${v.act.anim}:${v.act.t0}`;
+      v.rigV2.play(v2Anim, v.face, actRestart);
+      v.rigV2.sprite.anims.timeScale = v2Anim === "walk" || v2Anim === "run" ? Phaser.Math.Clamp(spd / WALK_ANIM_SPEED, WALK_ANIM_SCALE[0], WALK_ANIM_SCALE[1]) : 1;
+      v.rigV2.sprite.setAlpha(p.dead ? 0.55 : 1);
+      v.body.setVisible(false);
+      flip = v.rigV2.sprite.flipX;
+    } else if (sheet) {
+      v.body.setVisible(true);
+    } else {
+      return;
+    }
     const pa = v.vhAnim, pface = phuFaceOf(v.lpcFace.shown, v.face), real = !!pa && !phuUsesStatic(pa, pface); // real: hướng này chạy clip vẽ thật (không thì phụ thể tĩnh cũ, võ hồn nhập từng hướng)
     let clipOff: readonly [number, number] = NO_OFF;
     if (pa) { // clip vẽ thật: khung chọn theo giờ hoạt ảnh thân, hướng 5 hàng (se / ne theo hướng thật), độ dời cố định của clip từ manifest
@@ -3550,10 +3666,12 @@ export class GameScene extends Phaser.Scene {
     if (blank[1]) v.vf.setAlpha(0);
     if (pa?.layout.weapon && weaponHidden(p.ava, !!PHAP_TUONG[VOHON[p.vh]?.id ?? ""])) { v.vb.setVisible(false); v.vf.setVisible(false); } // Chân Thân: vũ khí thu về, pháp tướng sau lưng hiện thay (không chen nhau)
     if (p.vh !== v.vh) { v.vb.setVisible(false); v.vf.setVisible(false); } // phụ thể đang tải lười (vohonLazy.ts)
+    // Chỉ Hồn Sư Truyền Thống mới mang phụ thể / vũ khí võ hồn cổ điển; 5 đạo còn lại & dạng Cơ Giáp giữ dáng độc quyền sạch sẽ.
+    if (v.rigV2.active && (pathId !== "hon_su" || v.rigV2.inMecha)) { v.vb.setVisible(false); v.vf.setVisible(false); }
     // Bay (2.5b): nhấc mọi lớp trừ bóng lên tối đa 10 pixel theo nửa sóng sin.
     const fe = v.fly ? (time - v.fly.t0) / v.fly.ms : 1; if (fe >= 1) v.fly = null;
     const lift = fe < 1 ? -Math.round(Math.sin(Math.PI * Math.max(0, fe)) * 10) : 0;
-    for (const s of [v.body, v.vb, v.vf, v.ringsB, v.ringsF]) s.y = lift; // quầng (v.halo) đặt y trong animateRings
+    for (const s of [v.body, v.rigV2.sprite, v.vb, v.vf, v.ringsB, v.ringsF]) s.y = lift; // quầng (v.halo) đặt y trong animateRings
     // Phụ thể của thân LPC (rộng hơn m1): lệch theo LPC_VIEW.vohon, dx đổi dấu khi lật ngang.
     // Neo theo tâm khối thân (phutheAnchor.ts): dời (dx, dy) điểm ảnh khung (một điểm ảnh = 1 / SPR đơn vị hình chứa), phóng quanh gốc chân; chưa có neo thì dời 0, phóng 1 (hành vi cũ).
     const an = real ? phuAnchorAt(phuAnchorsOf(VOHON[v.vh]?.id ?? ""), /^lpcc_f_/.test(v.lpcKey), phuDirRow(phuFaceOf(v.lpcFace.shown, v.face))) : PHU_NO_ANCHOR; // chỉ clip vẽ thật; phụ thể tĩnh cũ giữ như cũ
@@ -3563,7 +3681,7 @@ export class GameScene extends Phaser.Scene {
     this.spiritMotion(id, v, p, time, anim, flip, ax, lift + ay, place.scale, real);
     // Bị đánh: nháy trắng 2 lần.
     const e = time - v.hurtT, white = e < 70 || (e >= 140 && e < 210);
-    for (const s of [v.body, v.vb, v.vf]) if (white) s.setTintFill(0xffffff); else s.clearTint();
+    for (const s of [v.body, v.rigV2.sprite, v.vb, v.vf]) if (white) s.setTintFill(0xffffff); else s.clearTint();
     // Vòng hồn hoàn (mục 5.11 "Vòng hồn hoàn", soulRings.ts): dưới chân, bay lên ngang ngực khi tung hồn kỹ; Chân Thân thì thành quầng sau lưng. Ẩn khi gục.
     animateRings(this, v, p, time, { mine: id === this.me, formAge: this.pt.formAge(id, time), lift, delta: this.game.loop.delta });
   }

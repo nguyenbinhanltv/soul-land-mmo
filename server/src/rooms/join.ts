@@ -150,7 +150,7 @@ export function onJoin(room: MapRoom, client: Client, _o: unknown, auth: AuthDat
   room.fogLoad(client.sessionId); // sương mù khám phá (R8): nạp bitset của bản đồ này rồi mở quanh chỗ đứng
   room.chain(d, () => room.claimOffline(client.sessionId)); // ủy thác offline (Auto 3): nhận thưởng thời gian vắng mặt
   room.questEvent(client.sessionId, { k: "map", map: room.state.mapId }); // 6.2: mục tiêu "đặt chân tới bản đồ"
-  room.broadcast("chat", { sys: true, name: "Hệ thống", text: `${p.name} đã tới ${MAPS[room.state.mapId].name}.` }, { except: client });
+  room.broadcast("chat", { sys: true, name: "Hệ thống", text: `${p.name} đã tới ${MAPS[room.state.mapId]?.name ?? room.state.mapId}.` }, { except: client });
   // Tổ đội (7.1): có mặt trong game (tổ đội giữ nguyên khi đi cổng); đồng đội ở mọi bản đồ thấy đổi bản đồ / vào lại.
   const online = party.goOnline({ acc: auth.accountId, name: p.name, sid: client.sessionId, mapId: room.state.mapId, roomId: room.roomId,
     ch: room.state.channel, level: p.level, vh: p.vh, hp: p.hp, maxHp: p.maxHp, dead: p.dead });
@@ -195,7 +195,7 @@ export async function onLeave(room: MapRoom, client: Client) {
       const ago = testOfflineAgo.get(d.accountId) ?? 0; testOfflineAgo.delete(d.accountId);
       await store.startOffline(d.accountId, { mapId: room.state.mapId, zone: zone.name, at: Date.now() - ago * 1000, day: d.autoDay, used: d.autoUsed });
     });
-    if (!d.travelled) room.broadcast("chat", { sys: true, name: "Hệ thống", text: `${p.name} đã rời ${MAPS[room.state.mapId].name}.` });
+    if (!d.travelled) room.broadcast("chat", { sys: true, name: "Hệ thống", text: `${p.name} đã rời ${MAPS[room.state.mapId]?.name ?? room.state.mapId}.` });
     if (!d.travelled && !d.arenaGone) room.forgetBuyback(d.accountId); else buybacks.delete(d.accountId); // rời game: thương nhân quên đồ vừa bán (9.8); sang phòng khác (có thể tiến trình khác): bản ở presence là bản đúng, nạp lại lúc vào
     // Rời không qua đi cổng / đổi kênh: khóa vào lại đúng kênh này CHANNEL_CD giây (trước khi nhả tài khoản cho phiên mới).
     if (room.state.channel && !d.travelled && !testNoLeaveLock.delete(d.accountId)) {

@@ -71,5 +71,5 @@ export function fogCells(raw: unknown, d: FogDims): number[] {
   for (const v of raw) { if (out.length >= FOG.maxAdd) break; if (Number.isInteger(v) && v >= 0 && v < d.cells) out.push(v as number); }
   return out;
 }
-/** Bản đồ `mapId` có sương mù không (bản đồ trong `FOG.open` mở sẵn). */
-export const fogOn = (mapId: string) => !FOG.open.includes(mapId);
+/** Bản đồ `mapId` có sương mù không (bản đồ trong `FOG.open` và Phòng Tập Dev mở sẵn). */
+export const fogOn = (mapId: string) => mapId !== "phong_tap_dev" && !FOG.open.includes(mapId);

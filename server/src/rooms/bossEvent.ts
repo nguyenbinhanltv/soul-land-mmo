@@ -22,7 +22,7 @@ export function sendBossJoin(room: MapRoom, client: Client) {
   if (w && w.at > Date.now()) client.send("boss", { ...bossMsg(room, w, "warn", (w.at - Date.now()) / 1000), join: true });
   const bid = room.king?.bid, kb = bid ? room.state.beasts.get(bid) : undefined, bd = bid ? room.bdata.get(bid) : undefined, kd = bd?.elite?.king;
   // `here`: client chỉ đặt đồng hồ / điểm yếu / chỗ nổi lên của Du Thủy khi có cờ này (như tin "spawn" ở đúng bản đồ).
-  if (kb && kd) client.send("boss", { k: "here", here: true, bid, name: beastName(kb.rank, kb.species), mapId: room.state.mapId, mapName: MAPS[room.state.mapId].name, life: kd.life,
+  if (kb && kd) client.send("boss", { k: "here", here: true, bid, name: beastName(kb.rank, kb.species), mapId: room.state.mapId, mapName: MAPS[room.state.mapId]?.name ?? room.state.mapId, life: kd.life,
     phase: kd.phase, title: kd.phase === 2 ? (kd.world ? "Nổi giận" : kd.def.phase2?.name) : "", ...room.worldInfo(kd) });
   // Chiêu toàn sàn đang báo trước (#118): người vừa vào cũng thấy vùng và vòng an toàn (thời gian còn lại) để kịp né.
   const kc = kb && kd?.world ? bd?.cast : undefined;

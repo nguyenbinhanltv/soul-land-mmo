@@ -78,9 +78,42 @@ const alts = (ref: string) => ref.split("|");
 /** "tên~#rrggbb" → tên và màu nhân. */
 const parseRef = (ref: string) => { const [name, tint] = ref.split("~"); return { name, tint: tint ?? "" }; };
 
+/** Vật đứng đặc thù chỉ dùng trong Phòng Tập Dev v2 (`phong_tap_dev`), tách khỏi `tiles.json` prod để không đụng atlas prod. */
+const SANDBOX_EXTRA_PROPS: Record<string, PropDef> = {
+  sb_gate_vandao: { key: "prop_sb_gate_vandao", foot: [80, 126], flip: false },
+  sb_pillar_dao:  { key: "prop_sb_pillar_dao",  foot: [32, 110], flip: false },
+  sb_mecha_pad:   { key: "prop_sb_mecha_pad",   foot: [80, 94],  flip: false },
+  sb_forge_armor: { key: "prop_sb_forge_armor", foot: [56, 94],  flip: false },
+  sb_altar_blood: { key: "prop_sb_altar_blood", foot: [48, 94],  flip: false },
+  sb_ginkgo_gold: { key: "prop_sb_ginkgo_gold", foot: [56, 126], flip: false },
+};
+
+/** Bộ ô / vật riêng của Phòng Tập Dev (`phong_tap_dev`, không nằm trong tiles.json để không đổi atlas prod). */
+const SANDBOX_MAP_SET: MapSet = {
+  ground: {
+    "1": "co", "2": "co_rung", "3": "co_hoa", "4": "dat_lang", "5": "pho_da", "6": "san_da_co",
+    "7": "duong_dat", "8": "da_cuoi_cung", "9": "nuoc_ho", "10": "duong_luu_ly",
+    "11": "tuyet", "12": "cat_trang", "13": "la_do", "16": "san_da_loi",
+    "25": "reu_phat_quang_loi", "26": "cat_dau_truong", "33": "bang_nut", "34": "suoi_nong",
+  },
+  props: {
+    "17": "cay_la_rong", "18": "thong_tuyet", "19": "cay_hoa_anh_dao", "20": "cay_thu_do",
+    "28": "bui_hoa_nhiet_doi", "30": "lua_trai", "31": "lo_lua_dong", "32": "lo_ren_lang",
+    "35": "cot_den_do", "36": "cot_co_do_vang", "37": "dai_phun_nuoc", "38": "sen_phat_sang",
+    "39": "co_thu_phat_quang", "40": "bang_tinh", "41": "tinh_the_tim",
+    "42": "thao_truong_coc_tap", "43": "thao_truong_gia_vu_khi", "44": "cau_go_ngang",
+    "45": "sb_gate_vandao", "46": "sb_pillar_dao", "47": "sb_mecha_pad",
+    "48": "sb_forge_armor", "49": "sb_altar_blood", "50": "sb_ginkgo_gold",
+  },
+};
+
+function propsForMap(data: IsoTiles, mapId: string): Record<string, PropDef> {
+  return mapId === "phong_tap_dev" ? { ...data.props, ...SANDBOX_EXTRA_PROPS } : data.props;
+}
+
 /** Bộ ô / vật của một bản đồ: "*" rồi đè bằng bộ riêng. */
 function mapSet(data: IsoTiles | undefined, mapId: string) {
-  const all = data?.maps?.["*"] ?? {}, own = data?.maps?.[mapId] ?? {};
+  const all = data?.maps?.["*"] ?? {}, own = mapId === "phong_tap_dev" ? SANDBOX_MAP_SET : data?.maps?.[mapId] ?? {};
   return { ground: { ...all.ground, ...own.ground }, props: { ...all.props, ...own.props }, build: own.build ?? all.build };
 }
 
@@ -102,8 +135,9 @@ export function preloadIso(scene: Phaser.Scene, mapId: string) {
     const comp = Object.values(set.build?.compounds ?? {}).flatMap((c) => [...c.main, ...(c.gate ? [c.gate] : []), ...(c.deco ?? [])]);
     for (const c of Object.values(set.build?.compounds ?? {})) if (c.floor) { const g = data.ground[parseRef(c.floor).name]; for (const f of [...(g?.img ?? []), ...(g?.big ?? [])]) img(texKey(f), BASE + f); }
     const priv = new Map<string, string>(); // khóa texture → đường dẫn trong kho riêng
+    const props = propsForMap(data, mapId);
     for (const v of [...Object.values(set.props), ...(set.build?.tower ? [set.build.tower] : []), ...comp]) for (const ref of ([] as string[]).concat(v).flatMap(alts)) {
-      const p = data.props[parseRef(ref).name];
+      const p = props[parseRef(ref).name];
       if (!p) continue;
       if (p.private) { if (!PRIV_OFF) { touchTexture(p.key); if (!scene.textures.exists(p.key)) priv.set(p.key, p.private); } }
       else {
@@ -295,11 +329,12 @@ export class IsoMap {
       for (const f of [...small, ...big]) attachNormal(this.scene, texKey(f));
       this.groundDefs.set(+gid, { name, def, tint, small: small.map((f) => this.tinted(texKey(f), tint)), big: big.map((f) => this.tinted(texKey(f), tint)) });
     }
+    const props = propsForMap(data, mapId);
     for (const [gid, v] of Object.entries(set.props)) {
       const list = ([] as string[]).concat(v).flatMap((ref) => {
-        const all = alts(ref), pick = all.find((r) => { const d = data.props[parseRef(r).name]; return d && this.scene.textures.exists(d.key); });
-        if (!pick) { if (!all.every((r) => data.props[parseRef(r).name]?.private)) console.warn(`[isoMap] thiếu ảnh vật ${all[all.length - 1]}`); return []; }
-        const { name, tint } = parseRef(pick), def = data.props[name];
+        const all = alts(ref), pick = all.find((r) => { const d = props[parseRef(r).name]; return d && this.scene.textures.exists(d.key); });
+        if (!pick) { if (!all.every((r) => props[parseRef(r).name]?.private)) console.warn(`[isoMap] thiếu ảnh vật ${all[all.length - 1]}`); return []; }
+        const { name, tint } = parseRef(pick), def = props[name];
         this.rise = Math.max(this.rise, def.foot[1]);
         attachNormal(this.scene, def.key);
         return [{ key: this.tinted(def.key, tint), def }];
@@ -307,8 +342,8 @@ export class IsoMap {
       if (list.length) this.propDefs.set(+gid, list);
     }
     this.build = set.build ?? null;
-    this.data = data;
-    const tw = this.build?.tower ? parseRef(this.build.tower) : null, td = tw && data.props[tw.name];
+    this.data = mapId === "phong_tap_dev" ? { ...data, props } : data;
+    const tw = this.build?.tower ? parseRef(this.build.tower) : null, td = tw && props[tw.name];
     if (tw && td && this.scene.textures.exists(td.key)) { this.tower = { key: this.tinted(td.key, tw.tint), def: td }; this.rise = Math.max(this.rise, td.foot[1]); }
   }
 
@@ -677,10 +712,19 @@ export class IsoMap {
       for (const [k, c] of this.live) { const b = k * 4; if (this.cbox[b] <= x1 && this.cbox[b + 2] >= x0 && this.cbox[b + 1] <= y1 && this.cbox[b + 3] >= y0) cand.push(...c.tall); }
     }
     const next = new Set<Tall>();
-    for (const g of cand) if (g.ims.some((im) => focus.some((f) => covers(im, f)))) next.add(g);
+    if (this.occlusionEnabled) {
+      for (const g of cand) if (g.ims.some((im) => focus.some((f) => covers(im, f)))) next.add(g);
+    }
     for (const g of this.faded) if (!next.has(g)) this.cover(g, false);
     for (const g of next) if (!this.faded.has(g)) this.cover(g, true);
     this.faded = next;
+  }
+
+  /** Bật/tắt hiệu ứng làm mờ / khoét lỗ vật che thân (Phòng Tập Dev — Khu 5). */
+  occlusionEnabled = true;
+  setOcclusionEnabled(on: boolean) {
+    this.occlusionEnabled = on;
+    if (!on) { for (const g of this.faded) this.cover(g, false); this.faded.clear(); }
   }
 
   /** Làm mờ (khoét lỗ khi có WebGL) hoặc trả lại nguyên một nhóm vật cao. */

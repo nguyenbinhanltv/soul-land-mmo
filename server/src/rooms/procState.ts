@@ -42,7 +42,7 @@ export function kingRecs(mapId: string, now: number) {
 export function kingSlotNow(mapId: string, now: number): { slot: number; until: number } | null {
   // Bản đồ boss thế giới (BĐ6e): lịch WORLD_TIME, sống WORLD.lifeSecs.
   // Lịch tính trên đồng hồ lịch boss (bossNow: giờ thật, trừ khi GAME_TEST đặt lại), khung trả về đổi lại giờ thật.
-  const world = !!MAPS[mapId].world?.length, off = bossOffset(now), at = world ? worldActive(now + off) : kingActive(now + off), recs = kingRecs(mapId, now);
+  const world = !!MAPS[mapId]?.world?.length, off = bossOffset(now), at = world ? worldActive(now + off) : kingActive(now + off), recs = kingRecs(mapId, now);
   const active = at === null ? null : at - off;
   let best = active === null ? null : recs.get(active) ?? { slot: active, until: active + (world ? WORLD.lifeSecs : KING.lifeSecs) * 1000 };
   for (const r of recs.values()) if (!best || r.slot > best.slot) best = r;

@@ -389,10 +389,10 @@ function dropSceneTextures(g: Phaser.Game) {
  * Từ 7.2: ghép được trận thì rời bản đồ, vào phòng sân đấu; xong trận (hoặc bấm rời sân) thì về lại bản đồ đang đứng (`mapId` không đổi
  * khi vào sân, server giữ vị trí cũ; kênh chọn lại qua /api/channel).
  */
-function play(room: Room, roomMap: string, watch = false) {
+function play(room: Room, roomMap: string, watch = false, onSandboxReady?: (scene: GameScene) => void) {
   setConnectionLabel(true);
   overlay.hidden = true;
-  addLag(room); // ?lag=<ms>: giả lập ping cao để thử dự đoán chuyển động
+  addLag(room, undefined, !!onSandboxReady); // ?lag=<ms>: giả lập ping cao; Phòng Tập Dev luôn gắn để chỉnh trực tiếp
   let travelling = false, left = false;
   const isArena = MAPS[roomMap]?.kind === "arena";
   room.onLeave((code) => {
@@ -435,7 +435,7 @@ function play(room: Room, roomMap: string, watch = false) {
     // Tải tối đa MAX_PARALLEL file cùng lúc (Phaser mặc định 32), lỗi thì thử lại ASSET_RETRIES lần có backoff (assetUrl.ts).
     loader: { maxParallelDownloads: MAX_PARALLEL, maxRetries: ASSET_RETRIES },
   });
-  game.scene.add("game", GameScene, true, { room, mapId: roomMap, onTravel, onArena, onBack, watch });
+  game.scene.add("game", GameScene, true, { room, mapId: roomMap, onTravel, onArena, onBack, watch, onSandboxReady });
 }
 
 // Có phiên cũ -> thử tải nhân vật luôn. Trước đó đọc manifest cho ảnh giao diện (10.8; lỗi thì giao diện vẽ bằng CSS như cũ).
@@ -450,6 +450,11 @@ function play(room: Room, roomMap: string, watch = false) {
   if (thu === "phuthe") return phutheTestScreen(card, overlay); // `?thu=phuthe`: thử chuyển động phụ phụ thể, trước / sau (H7, #490)
   if (thu === "vukhi") return vukhiTestScreen(card, overlay); // `?thu=vukhi`: thử vũ khí cầm tay theo võ hồn, 5 hướng, Chân Thân thu về (#1312)
   if (thu === "phaptuong") return phapTuongTestScreen(card, overlay); // `?thu=phaptuong`: thử pháp tướng Võ Hồn Chân Thân (#486)
+  // Phòng Tập Dev (`?sandbox=1`): nạp động (code-split, 0 byte vào bundle game chính), tự đăng nhập RAM và vào thẳng bản đồ kiểm thử.
+  if (new URLSearchParams(location.search).get("sandbox") === "1") {
+    const { bootSandbox } = await import("./sandbox/index.ts");
+    return bootSandbox({ card, overlay, play, waitMapId, wsUrl: WS });
+  }
   // Landing (/) đã cho đăng nhập Google nhưng tài khoản chưa có nhân vật: nó chuyển vé sang đây, hiện luôn màn chọn tên (vé hết hạn thì server báo, nameScreen về đăng nhập).
   const gt = takeGoogleTicket();
   if (gt) return nameScreen(gt.ticket, gt.suggest);

@@ -359,11 +359,11 @@ export class MapRoom extends Room<MapState> {
     this.bossWarn = kingWarns.get(mapId) ?? [...kingWarns.values()].at(-1) ?? null;
     if (this.bossWarn && this.bossWarn.at <= now) this.bossWarn = null;
     if (!this.bossWarn && next - now <= KING.warnSecs * 1000) {
-      const m = MAPS[mapId].king ? MAPS[mapId] : Object.values(MAPS).filter((x) => x.king).at(-1);
+      const m = MAPS[mapId]?.king ? MAPS[mapId] : Object.values(MAPS).filter((x) => x.king).at(-1);
       if (m?.king) this.bossWarn = { mapId: m.id, king: m.king, phase: "warn", slot: next, in: (next - now) / 1000, life: KING.lifeSecs, at: next };
     }
     // Boss thế giới (BĐ6e): 5 phút trước 21:00 mọi phòng mới mở cũng có đếm ngược (không trùng giờ thú vương).
-    const wNext = worldNext(now + off) - off, wm = MAPS[mapId].world?.length ? MAPS[mapId] : Object.values(MAPS).find((x) => x.world?.length);
+    const wNext = worldNext(now + off) - off, wm = MAPS[mapId]?.world?.length ? MAPS[mapId] : Object.values(MAPS).find((x) => x.world?.length);
     if (!this.bossWarn && wm && wNext - now <= WORLD.warnSecs * 1000)
       this.bossWarn = { mapId: wm.id, king: worldBossOn(wm.id, wNext + off)!, phase: "warn", slot: wNext, in: (wNext - now) / 1000, life: WORLD.lifeSecs, at: wNext };
 

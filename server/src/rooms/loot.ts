@@ -161,7 +161,7 @@ export function newDrop(room: MapRoom, x: number, y: number, owner: string) {
  * người hạ như hồn hoàn (3.2). Hook test `shard` cố định được số ngẫu nhiên và võ hồn được chọn.
  */
 export function rollShard(room: MapRoom, id: string, years: number, x: number, y: number) {
-  const d = room.pdata.get(id), list = MAPS[room.state.mapId].shards; if (!d || !list.length) return;
+  const d = room.pdata.get(id), list = MAPS[room.state.mapId]?.shards ?? []; if (!d || !list.length) return;
   const t = d.testShard;
   if ((t ? t.r : Math.random()) >= shardChance(years)) return;
   const vohon = list[t && t.i >= 0 ? t.i % list.length : Math.floor(Math.random() * list.length)], code = shardCode(vohon), def = itemDef(code);

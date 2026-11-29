@@ -25,7 +25,7 @@ const exited = (c: ChildProcess) => new Promise<number | null>((r) => c.exitCode
 async function startServer(env: Record<string, string>) {
   const port = await freePort();
   const base = { ...process.env, PORT: String(port) } as Record<string, string | undefined>;
-  for (const k of ["DATABASE_URL", "GAME_TEST", "ADMIN_ACCOUNTS", "REDIS_URL", "NODE_OPTIONS"]) delete base[k];
+  for (const k of ["DATABASE_URL", "GAME_TEST", "DEV_SANDBOX", "ADMIN_ACCOUNTS", "REDIS_URL", "NODE_OPTIONS"]) delete base[k];
   const proc = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], { env: { ...base, ...env }, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
   logs.set(proc, ""); children.push(proc);
   const add = (d: Buffer) => logs.set(proc, logs.get(proc)! + String(d));
@@ -65,6 +65,8 @@ test("giống prod: hook test tắt hẳn, GM từ chối người không quyề
   const s = await startServer({ ADMIN_ACCOUNTS: "999999999" });
   try {
     assert.equal((await post(s.port, "/api/test/legacy-looks", { token: "x" })).status, 404, "/api/test/legacy-looks không có khi không GAME_TEST");
+    assert.equal((await post(s.port, "/api/dev/sandbox-login", {})).status, 404, "/api/dev/sandbox-login không có khi không DEV_SANDBOX");
+    await assert.rejects(() => new Client(`ws://127.0.0.1:${s.port}`).joinOrCreate("sandbox", { token: "x" }), "phòng sandbox bị khóa khi không DEV_SANDBOX");
     const A = await enter(s.port, "Cong A");
     const lv0 = A.me().level;
     assert.equal((await A.hook("ping"))?.enabled, false, "hook test chỉ trả enabled:false");

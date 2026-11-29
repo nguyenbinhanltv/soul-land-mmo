@@ -173,7 +173,7 @@ export function kingRank(room: MapRoom, e: EliteData) {
 /** Không ai hạ trong KING.lifeSecs giây: thú vương rút đi, không ai nhận thưởng; cả phòng và toàn server được báo. */
 export function kingLeave(room: MapRoom, bid: string, b: BeastState, bd: BData) {
   room.cancelCast(bid, b, bd);
-  const world = !!bd.elite?.king?.world, K = world ? WORLD : KING, name = beastName(b.rank, b.species), map = MAPS[room.state.mapId].name;
+  const world = !!bd.elite?.king?.world, K = world ? WORLD : KING, name = beastName(b.rank, b.species), map = MAPS[room.state.mapId]?.name ?? room.state.mapId;
   room.state.beasts.delete(bid); room.bdata.delete(bid);
   if (room.king?.bid === bid) { room.king.bid = null; room.king.seat.state = "gone"; void persistKingSeat(room.state.mapId, room.king.slot, room.king.seat, room.king.claimed); }
   room.broadcast("fx", { k: "wave", x: b.x, y: b.y, r: 60, col: BOSSES[b.species]?.aura });
@@ -203,7 +203,7 @@ export function markTarget(room: MapRoom, b: BeastState, bd: BData, range: numbe
  * rương vào túi (giới hạn KING.daily lần/ngày, grantChest). Cả phòng nhận bảng xếp hạng cuối, toàn server được báo.
  */
 export function killKing(room: MapRoom, bid: string, b: BeastState, e: EliteData, by: string) {
-  const k = e.king!, name = beastName(b.rank, b.species), map = MAPS[room.state.mapId].name, rank = kingRank(room, e), K = bossK(k), world = !!k.world;
+  const k = e.king!, name = beastName(b.rank, b.species), map = MAPS[room.state.mapId]?.name ?? room.state.mapId, rank = kingRank(room, e), K = bossK(k), world = !!k.world;
   // Tài khoản đã nhận rương của khung giờ này (ở kênh nào cũng vậy): mỗi khung một rương, đổi kênh không nhân thưởng (mục 6).
   const cached = room.king?.bid === bid ? kingClaimCache.get(`${room.state.mapId}:${room.king.slot}`) : undefined;
   if (cached && room.king) for (const accountId of cached) room.king.claimed.add(accountId);
@@ -317,7 +317,7 @@ export function openChest(room: MapRoom, id: string, raw: unknown) {
     const u = KING_CHEST.urShards[Math.floor(Math.random() * KING_CHEST.urShards.length)], uc = shardCode(u), ud = itemDef(uc);
     if (ud && room.addItem(d, uc, 1)) { got.push(`1 ${ud.name} (UR)${room.shardNote(d, uc)}`); ur = ud.name; }
   }
-  const core = rollCore(years, MAPS[mapId].cores, Math.random, { high: true });
+  const core = rollCore(years, MAPS[mapId]?.cores ?? [], Math.random, { high: true });
   if (room.addCore(d, core.stars, core.data)) got.push(coreName(core.data.set, core.stars).replace("Hồn hạch", "hồn hạch"));
   room.chestEquip(d, 2, mapId, got);
   room.sendBag(id);
