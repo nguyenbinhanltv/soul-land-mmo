@@ -46560,6 +46560,1054 @@
       ],
       "iso": true
     },
+    {
+      "key": "char_ta_hon_f_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_ta_hon_f_walk",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_ta_hon_f_run",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_ta_hon_f_attack",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_ta_hon_f_cast",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_ta_hon_f_hurt",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_ta_hon_f_ult",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_the_tu_f_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_the_tu_f_walk",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_the_tu_f_run",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_the_tu_f_attack",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_the_tu_f_cast",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_the_tu_f_hurt",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_the_tu_f_ult",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_su_m_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_su_m_walk",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_su_m_run",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_su_m_attack",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_su_m_cast",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_su_m_hurt",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_su_m_ult",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_su_f_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_su_f_walk",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_su_f_run",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_su_f_attack",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_su_f_cast",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_su_f_hurt",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_su_f_ult",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_dao_m_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_dao_m_walk",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_dao_m_run",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_dao_m_attack",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_dao_m_cast",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_dao_m_hurt",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_dao_m_ult",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_dao_f_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_dao_f_walk",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_dao_f_run",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_dao_f_attack",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_dao_f_cast",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_dao_f_hurt",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_hon_dao_f_ult",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_dau_khai_m_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_dau_khai_m_walk",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_dau_khai_m_run",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_dau_khai_m_attack",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_dau_khai_m_cast",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_dau_khai_m_hurt",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_dau_khai_m_ult",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_dau_khai_f_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_dau_khai_f_walk",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_dau_khai_f_run",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_dau_khai_f_attack",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_dau_khai_f_cast",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_dau_khai_f_hurt",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_dau_khai_f_ult",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_co_giap_m_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_co_giap_m_walk",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_co_giap_m_run",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_co_giap_m_attack",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_co_giap_m_cast",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_co_giap_m_hurt",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_co_giap_m_ult",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_co_giap_f_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_co_giap_f_walk",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_co_giap_f_run",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_co_giap_f_attack",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_co_giap_f_cast",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_co_giap_f_hurt",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_co_giap_f_ult",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_ta_hon_m_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_ta_hon_m_walk",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_ta_hon_m_run",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_ta_hon_m_attack",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_ta_hon_m_cast",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_ta_hon_m_hurt",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_ta_hon_m_ult",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_the_tu_m_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_the_tu_m_walk",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_the_tu_m_run",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_the_tu_m_attack",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_the_tu_m_cast",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_the_tu_m_hurt",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "char_the_tu_m_ult",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_hoang_idle",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_hoang_walk",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_hoang_attack",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_hoang_ult",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_hoang_eject",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_tu_idle",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_tu_walk",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_tu_attack",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_tu_ult",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_tu_eject",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_hac_idle",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_hac_walk",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_hac_attack",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_hac_ult",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_hac_eject",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_hong_idle",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_hong_walk",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_hong_attack",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_hong_ult",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "mecha_hong_eject",
+      "frame": [
+        160,
+        160
+      ],
+      "iso": true
+    },
+    {
+      "key": "prop_sb_gate_vandao",
+      "iso": true
+    },
+    {
+      "key": "prop_sb_pillar_dao",
+      "iso": true
+    },
+    {
+      "key": "prop_sb_mecha_pad",
+      "iso": true
+    },
+    {
+      "key": "prop_sb_forge_armor",
+      "iso": true
+    },
+    {
+      "key": "prop_sb_altar_blood",
+      "iso": true
+    },
+    {
+      "key": "prop_sb_ginkgo_gold",
+      "iso": true
+    },
+    {
+      "key": "dk_1_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "dk_1_fly",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "dk_1_attack",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "dk_1_ult",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "dk_2_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "dk_2_fly",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "dk_2_attack",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "dk_2_ult",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "dk_3_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "dk_3_fly",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "dk_3_attack",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "dk_3_ult",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "dk_4_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "dk_4_fly",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "dk_4_attack",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "dk_4_ult",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "npc_sb_sb_su_gia_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "npc_sb_sb_doan_tao_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "npc_sb_sb_co_giap_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "npc_sb_sb_giao_quan_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "npc_sb_sb_trong_tai_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "npc_sb_sb_thuong_nhan_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "npc_sb_sb_nhiem_vu_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
+    {
+      "key": "npc_sb_sb_ta_hon_idle",
+      "frame": [
+        128,
+        128
+      ],
+      "iso": true
+    },
     { "key": "ui2_giay_ky_nang_hoi_chieu", "iso": true },
     { "key": "ui2_giay_ky_nang_khoa", "iso": true },
     { "key": "ui2_giay_ky_nang_san_sang", "iso": true },
