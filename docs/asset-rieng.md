@@ -49,7 +49,7 @@ Asset từ gói ngoài **phải đổi tên theo quy ước game**, không giữ
 - tiền tố + tên tiếng Việt không dấu theo công dụng, chữ thường: `fx_*` hiệu ứng (`fx_hoi_mau`, `fx_khien_sang`, `fx_no_lon`, `fx_khoi_luot`, `fx_lua_xoay`), `vat_*` vật đứng (`vat_cay_thong_1`); không trùng khóa của manifest công khai (`fx_lua_ngon` đã có nên ngọn lửa đứng là `fx_lua_dung`);
 - khóa manifest = tên file: `packs/<khóa>.png`, lớp sáng `packs/<khóa>_hao.png`;
 - **bảng đổi tên** `tools/assets/private-rename.json` (khóa game → tên gốc + đường dẫn trong gói) là nơi DUY NHẤT trong repo chứa tên gốc, cùng CREDITS (cột "Tên game ← tên gốc") và `licenses/<gói>.md` ở kho riêng;
-- `import-pack.mjs` từ chối khóa sai quy ước hoặc thiếu trong bảng đổi tên, và kiểm cuối lượt không còn tên gốc trong tên file / manifest; `tools/ci/check-private-assets.mjs` (CI) kiểm lại manifest ở repo.
+- `import-pack.mjs` từ chối khóa sai quy ước hoặc thiếu trong bảng đổi tên, và kiểm cuối lượt không còn tên gốc trong tên file / manifest; `tools/checks/check-private-assets.mjs` (CI) kiểm lại manifest ở repo.
 
 Thêm hiệu ứng mới: thêm dòng vào `entries` (`private-packs.json`, khóa mới) **và** vào `private-rename.json`.
 
@@ -82,7 +82,7 @@ git clone git@github.com:nguyenbinhanltv/soul-land-assets-private.git shared/ass
 npm run dev:client        # tự thấy private/present.json
 ```
 
-`shared/assets/private/` và `art/src/private/` đã nằm trong `.gitignore`; không `git add -f`. Muốn thấy hình cũ để so: thêm `?pfx=0` vào URL (trang thử `?thu=fx` cũng nhận). `npm run check` có bước `tools/ci/check-private-assets.mjs` (CI chạy luôn): báo lỗi nếu file kho riêng bị theo dõi trong git, `.gitignore` thiếu dòng chặn, hoặc tên file trùng gói gốc.
+`shared/assets/private/` và `art/src/private/` đã nằm trong `.gitignore`; không `git add -f`. Muốn thấy hình cũ để so: thêm `?pfx=0` vào URL (trang thử `?thu=fx` cũng nhận). `npm run check` có bước `tools/checks/check-private-assets.mjs` (CI chạy luôn): báo lỗi nếu file kho riêng bị theo dõi trong git, `.gitignore` thiếu dòng chặn, hoặc tên file trùng gói gốc.
 
 Không có quyền đọc kho riêng: bỏ qua, mọi thứ chạy như cũ.
 

@@ -32,7 +32,7 @@ process.on("uncaughtException", crash("uncaughtException"));
 process.on("unhandledRejection", crash("unhandledRejection"));
 /**
  * Bỏ qua bài VÌ THIẾU HOOK TEST (server không bật GAME_TEST=1, hook hỏng, mất biến môi trường). Chạy local: chỉ in ⚠.
- * CI đặt BOT_STRICT_HOOK=1 (tools/ci/bot-run.sh, bot-image.sh): ghi ✗ để bot thoát 1, không để cả nhóm bài im lặng không chạy.
+ * CI đặt BOT_STRICT_HOOK=1 (tools/checks/bot-image.sh): ghi ✗ để bot thoát 1, không để cả nhóm bài im lặng không chạy.
  * Bỏ qua vì dữ liệu / hình học (không tìm được chỗ đứng…) vẫn dùng console.log("  ⚠ …") thường.
  */
 export const needHookSkip = msg => { if (process.env.BOT_STRICT_HOOK === "1") ok(false, "bài bị bỏ qua vì thiếu hook: " + msg); else console.log("  ⚠ " + msg); };

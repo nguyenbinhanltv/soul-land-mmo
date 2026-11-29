@@ -10,11 +10,7 @@ name: Release
 run-name: Release ${{ github.event.workflow_run.head_sha || github.sha }}
 
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
-  workflow_dispatch: # chạy tay trên main: dựng + thử + đẩy lại bản mới nhất của main (cần khi lượt tự động bị lỡ)
+  workflow_dispatch: # quy trình Local-First: chủ repo chạy tay trên main khi muốn dựng + thử + đẩy image mới lên Artifact Registry
 
 permissions:
   contents: read
@@ -30,7 +26,7 @@ jobs:
   # Chạy tay luôn dựng. Concurrency nằm ở job `release` (không phải cả workflow) để lượt bị bỏ qua không thay thế lượt dựng đang chờ.
   gate:
     name: cần dựng image?
-    if: ${{ (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -176,7 +172,7 @@ jobs:
             "$IMAGE:$TAG"
           # Chạy hai lần liền (migration phải chạy lại an toàn): container lên lần đầu, bot chạy, rồi bật lại trên cùng DB và kiểm /health.
           set +e
-          bash tools/ci/bot-image.sh http://localhost:3141
+          bash tools/checks/bot-image.sh http://localhost:3141
           code=$?
           docker logs game >ci-logs/image-server.log 2>&1
           docker stop -t 15 game >/dev/null
