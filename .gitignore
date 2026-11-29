@@ -18,3 +18,16 @@ art/src/beast-anim/_status.md
 # Sổ trạng thái hoạt ảnh phụ thể võ hồn v2: tự sinh cục bộ bằng `npm run phuthe:status`, không commit (#1022)
 art/src/phuthe-anim/_status.json
 art/src/phuthe-anim/_status.md
+
+# Môi trường ảo Python & output tạm của các công cụ ngoài (tools/external/, .claude/skills/)
+.venv/
+**/.venv/
+__pycache__/
+**/*.pyc
+tools/external/**/out/
+tools/external/**/.pytest_cache/
+tools/external/**/*.egg-info/
+tools/external/pixelfx/records/
+
+# Nhật ký chạy agent-sprite-forge (cục bộ)
+.forge/
