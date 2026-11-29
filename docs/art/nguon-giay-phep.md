@@ -1,6 +1,6 @@
 # Nguồn ảnh và giấy phép
 
-Nguồn theo họ asset ở bảng dưới; thao tác từng công cụ ở skill `asset-gen` (mục 2) và `tools/assets/README.md`. Quy tắc chung ở mục 5.11.
+Nguồn theo họ asset ở bảng dưới; **quy trình sản xuất đa agent (Antigravity / Codex tạo concept & texture → Claude Code lắp ráp sprite/clip/VFX/SFX qua Agent Skills → QA trên Phòng Tập Dev)** nằm ở [`docs/art/quy-trinh-san-xuat-assets.md`](quy-trinh-san-xuat-assets.md). Thao tác từng công cụ ở skill `asset-gen` và `tools/README.md`. Quy tắc chung ở mục 5.11.
 
 **Nguồn và giấy phép**
 

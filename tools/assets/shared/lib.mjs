@@ -100,6 +100,14 @@ export const ISO_BEAST_ANIMS = { idle: [0, 4], walk: [4, 6], attack: [10, 4], hu
  * Mỗi sheet tối đa PT_MAX_COLORS màu (bảng riêng từng võ hồn, như chân dung). Điểm alpha ≤ PT_ALPHA_MIN của khung nguồn bị bỏ.
  */
 export const PT_FRAME = 160, PT_ORIGIN = [80, 124], PT_COLS = 16, PT_ANIMS = { idle: [0, 8], attack: [8, 8] }, PT_GHOST = 0.88, PT_ALPHA_MIN = 40, PT_MAX_COLORS = 48;
+/** Nhân vật chính mới v2 (Phương án B — dáng cao thanh tú 1:5.5–1:6, Q61 / docs/art/nhan-vat-v2.md):
+ *  sheet `chars_v2/<path>/char_<path>_<m|f>_<anim>.png`, khung 128×128, neo chân (64, 114), 5 hàng hướng (ISO_DIRS) × số khung của động tác. */
+export const CHAR_V2_FRAME = 128, CHAR_V2_ORIGIN = [64, 114], CHAR_V2_MAX_COLORS = 64;
+export const CHAR_V2_ANIMS = { idle: 4, walk: 6, run: 6, attack: 6, cast: 6, hurt: 3, ult: 8 };
+export const DK_V2_ANIMS = { idle: 4, fly: 6, attack: 6, ult: 8 };
+export const NPC_SB_ANIMS = { idle: 4 };
+export const MECHA_V2_FRAME = 160, MECHA_V2_ORIGIN = [80, 144];
+export const MECHA_V2_ANIMS = { idle: 4, walk: 6, attack: 6, ult: 8, eject: 5 };
 /** pack --code (hurt / die / absorb vẽ bằng code, mục 5.11): dòng hông mặc định trong khung 64, độ hạ thân khi khuỵu / ngồi,
  *  nửa bề ngang người đứng (để đặt người nằm chạm đất). */
 export const ISO_HIP = 40, ISO_KNEEL = 6, ISO_SIT = 10, ISO_LIE_HALF = 10;
@@ -475,6 +483,31 @@ export function sheetSpec(key, frame, iso = false, stat = false) {
     if ((m = key.match(/^beast_([a-z_]+)$/)) && frame && frame[0] === frame[1] && ISO_BEAST_SIZES.includes(frame[0])) return spec(`beast/${m[1]}.png`, isoLayout("beast", frame[0]));
     // NPC phụ / dân thường ghép từ LPC (lpc-compose --game): bố cục sheet hồn sư 24 × 6, đã tô màu (không hoán màu), một lớp.
     if ((m = key.match(/^lpc_([a-z0-9_]+)$/))) return spec(`iso/lpc/${m[1]}.png`, isoLayout("honsu"), { kind: "lpc" });
+    // Nhân vật chính mới v2 (Phương án B — dáng cao thanh tú 128×128, Q61 / docs/art/nhan-vat-v2.md):
+    // 5 hàng hướng (ISO_DIRS) × số khung của anim, neo chân (64, 114), bảng màu riêng từng bộ.
+    if ((m = key.match(/^char_([a-z_]+)_([mf])_(idle|walk|run|attack|cast|hurt|ult)$/))) {
+      const fw = frame?.[0] ?? CHAR_V2_FRAME, fh = frame?.[1] ?? CHAR_V2_FRAME;
+      const cols = CHAR_V2_ANIMS[m[3]], rows = ISO_DIRS.length;
+      return { file: `chars_v2/${m[1]}/${key}.png`, frame: [fw, fh], size: [fw * cols, fh * rows], kind: "charv2", path: m[1], sex: m[2], anim: m[3], cols, rows, origin: CHAR_V2_ORIGIN, iso: true };
+    }
+    // Cơ Giáp Khổng Lồ 4 bậc (Hoàng → Tử → Hắc → Hồng, 160×160, neo chân (80, 144)):
+    if ((m = key.match(/^mecha_(hoang|tu|hac|hong)_(idle|walk|attack|ult|eject)$/))) {
+      const fw = frame?.[0] ?? MECHA_V2_FRAME, fh = frame?.[1] ?? MECHA_V2_FRAME;
+      const cols = MECHA_V2_ANIMS[m[2]], rows = ISO_DIRS.length;
+      return { file: `chars_v2/mecha/${key}.png`, frame: [fw, fh], size: [fw * cols, fh * rows], kind: "charv2", tier: m[1], anim: m[2], cols, rows, origin: MECHA_V2_ORIGIN, iso: true };
+    }
+    // Biến hình Toàn Thân Đấu Khải 4 bậc (Nhất → Tứ Tự, 128×128, neo chân (64, 114)):
+    if ((m = key.match(/^dk_([1-4])_(idle|fly|attack|ult)$/))) {
+      const fw = frame?.[0] ?? CHAR_V2_FRAME, fh = frame?.[1] ?? CHAR_V2_FRAME;
+      const cols = DK_V2_ANIMS[m[2]], rows = ISO_DIRS.length;
+      return { file: `chars_v2/dk/${key}.png`, frame: [fw, fh], size: [fw * cols, fh * rows], kind: "charv2", tier: m[1], anim: m[2], cols, rows, origin: CHAR_V2_ORIGIN, iso: true };
+    }
+    // 8 NPC Phương án B Phòng Tập Dev v2 (128×128, 5 hàng hướng × 4 khung idle):
+    if ((m = key.match(/^npc_sb_([a-z_]+)_(idle)$/))) {
+      const fw = frame?.[0] ?? CHAR_V2_FRAME, fh = frame?.[1] ?? CHAR_V2_FRAME;
+      const cols = NPC_SB_ANIMS[m[2]], rows = ISO_DIRS.length;
+      return { file: `chars_v2/npc_sb/${key}.png`, frame: [fw, fh], size: [fw * cols, fh * rows], kind: "charv2", npcSb: m[1], anim: m[2], cols, rows, origin: CHAR_V2_ORIGIN, iso: true };
+    }
     // Hiệu ứng (lpc-item.mjs): dải một hàng khung vuông `frame` (manifest ghi), giữ màu gốc của gói như chân dung.
     // Riêng `fx_pfx_*` (pixelfx, #1802): khung chữ nhật cắt theo vùng chứa của hiệu ứng.
     if ((m = key.match(/^fx_([a-z0-9_]+)$/)) && frame && (frame[0] === frame[1] || key.startsWith("fx_pfx_"))) return { file: `iso/fx/${m[1]}.png`, frame, kind: "fx", iso: true };

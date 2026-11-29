@@ -42,7 +42,7 @@ function manifestEntries(manifest, root = ROOT) {
       file,
       url: `sprites/${spec.file}`,
       declaredOrigin: entry.origin ?? null,
-      expectedOrigin: spec.layout?.origin ?? null,
+      expectedOrigin: spec.layout?.origin ?? spec.origin ?? null,
     });
   }
   return { entries, errors };
@@ -50,7 +50,7 @@ function manifestEntries(manifest, root = ROOT) {
 
 function expectedPalette(entry, spec, root) {
   if (spec.kind === "npc-reply") return npcReplyPalette(entry.key.slice(10), root);
-  if (spec.kind === "portrait" || spec.kind === "ui2" || spec.kind === "danhhieu" || spec.kind === "fx" || spec.kind === "phaptuong" || spec.kind === "vhanim" || spec.static) return null;
+  if (spec.kind === "portrait" || spec.kind === "ui2" || spec.kind === "danhhieu" || spec.kind === "fx" || spec.kind === "phaptuong" || spec.kind === "vhanim" || spec.kind === "charv2" || spec.static) return null;
   if (/^hs_(hair|outfit)_/.test(entry.key)) return new Set(["#3a3a3a", "#6a6a6a", "#9a9a9a", "#cacaca", OUTLINE]);
   const colors = new Set([...allowedColors(), ...accentColors()]);
   if (entry.map) {
@@ -94,7 +94,7 @@ export function qualityCheck(manifest, root = ROOT) {
     if (entry.bytes !== undefined && entry.bytes !== info.bytes) errors.push(`${key}: manifest.bytes ${entry.bytes}, thực tế ${info.bytes}`);
     // Phụ thể võ hồn là hai lớp b/f ghép quanh thân; viền có thể nằm ở thân hoặc lớp đối diện,
     // nên không thể kết luận từ từng PNG riêng. Các asset độc lập phải có viền và làm fail check.
-    if (spec.kind === "honsu" || spec.kind === "beast" || spec.kind === "lpc" || spec.kind === "prop") {
+    if (spec.kind === "honsu" || spec.kind === "beast" || spec.kind === "lpc" || spec.kind === "prop" || spec.kind === "charv2") {
       if (!info.hasOutline) errors.push(`${key}: thiếu viền ${OUTLINE}`);
     }
     assets.push({ key, url, ...info, origin: expectedOrigin, declaredOrigin, expectedFrame: spec.frame ?? null, expectedOrigin, kind: spec.kind });
