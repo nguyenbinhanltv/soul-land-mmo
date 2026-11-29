@@ -45,7 +45,7 @@ Có thể chọn preset lúc mở trang bằng query `?sandbox=1&preset=moi` ho�
 - **Zero-Overlap HUD (`body.sb-mode`)**: tự ẩn thanh kỹ năng cũ và khung hướng dẫn tân thủ; gom toàn bộ Combo 3 nhịp, Thanh Tài nguyên (có mốc Quá Áp 70–90% / Tâm Ma ≥80%), 4 nút `Q/E/C/V` có bộ đếm hồi chiêu trực tiếp, 2 bị động và nút `R` vào Cụm Hành Động phía dưới giữa.
 - **Boss / Target Bar (Top-Center)**: hiển thị HP, Khiên, Pha Boss (`1/3..3/3`), Dấu ấn Trạng thái (`Cộng Hưởng`, `Cảm Điện`, `Huyết Ấn`, `Phá Giáp`) và Thanh Gồng Đòn Cảnh Báo Đỏ.
 - **Telemetry Lab (Tab `DPS & Lab`)**: vẽ biểu đồ Sparkline DPS, bảng phân rã `%` sát thương theo từng chiêu/phản ứng và nút **Xuất JSON** phục vụ cân bằng số liệu.
-- **Âm thanh chiến đấu 3 lớp (`combatAudioV2.ts`)**: tổng hợp Web Audio 3 lớp (Transient + Body + Tail) với biến thiên cao độ theo nhịp combo, không tăng dung lượng asset nhị phân.
+- **Âm thanh chiến đấu 3 lớp (`client/src/sandbox/combatAudio.ts`)**: tổng hợp Web Audio 3 lớp (Transient + Body + Tail) với biến thiên cao độ theo nhịp combo, không tăng dung lượng asset nhị phân.
 
 ## 5. Tái tạo bản đồ & prop Phòng Tập Dev
 
