@@ -64,7 +64,7 @@ process.on("exit", cleanup);
 try {
   await withAdmin(async (c) => {
     await c.query(`CREATE DATABASE "${dbName}" ENCODING 'UTF8' TEMPLATE template0 LC_COLLATE 'C' LC_CTYPE 'C'`);
-    await c.query(`COMMENT ON DATABASE "${dbName}" IS 'tools/bot-local.mjs'`);
+    await c.query(`COMMENT ON DATABASE "${dbName}" IS 'tools/core/bot-local.mjs'`);
   }).catch((e) => { throw new Error(`không nối được PostgreSQL ${adminUrl}: ${e.message} (chạy npm run bot:local -- --only looks3 --pg trước để bật PostgreSQL chung)`); });
   const rport = await freePort(), url = `redis://127.0.0.1:${rport}`;
   let redis = await startRedis(rport);

@@ -21,7 +21,7 @@ const ONLY = opt("only", "") ? new Set(opt("only", "").split(",")) : null;
 const TAG = opt("tag", "");
 const DPR = +opt("dpr", "1");
 const FS = opt("fs", ""); // --fs 1|2: thêm lớp a11y-fs-N (cỡ chữ Lớn / Rất lớn) sau khi vào bản đồ
-const STYLES = opt("styles", ""); // --styles <thư mục>: cùng mỗi ảnh ghi thêm <tag>-<cảnh>.json (computed style của mọi phần tử DOM ngoài canvas) để so trước / sau không nhiễu bởi nền bản đồ (node tools/ui-styles-diff.mjs)
+const STYLES = opt("styles", ""); // --styles <thư mục>: cùng mỗi ảnh ghi thêm <tag>-<cảnh>.json (computed style của mọi phần tử DOM ngoài canvas) để so trước / sau không nhiễu bởi nền bản đồ (node tools/ui/ui-styles-diff.mjs)
 const PROBE = opt("probe", ""); // --probe <tệp.json>: [{ "scene": "10-hud", "sel": "#bskills .bsk", "props": ["border-top-style"] }]; sau ảnh của cảnh khớp tiền tố, in các luật CSS khớp phần tử kèm độ đặc hiệu (tìm luật thua do độ ưu tiên)
 const FLIP = opt("flip", ""); // --flip <tệp.jsonl>: (bản build đã đánh dấu `--u2:1` vào luật ui2) mô phỏng độ đặc hiệu cũ (+0,1,1) với mới trên mọi phần tử, ghi các thuộc tính đổi người thắng
 const OUTER = argv.includes("--outer"); // cỡ = cửa sổ Chrome (vùng hiển thị nhỏ hơn: khung tab / thanh địa chỉ), như người chơi mở cửa sổ 960×540
