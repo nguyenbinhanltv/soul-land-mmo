@@ -18,7 +18,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { checkIsoTiles } from "../map/iso-build.mjs";
 import path from "node:path";
-import { ROOT, SPRITES, MANIFEST, PT_MAX_COLORS, readPng, toHex, allowedColors, accentColors, readGpl, npcIds, itemIconIds, skillIconIds, statusIds, heIds, beastIds, sheetSpec, GRAY_RAMP, OUTLINE, SHEET_COLS, HS_ANIMS, HS_ORIGIN, HS_LAYERS, PORTRAIT_MAX_COLORS, ISO_PROP_STEP, ISO_DIRS, vhanimSize, appendManifestEntry, npcReplyPalette } from "./lib.mjs";
+import { ROOT, SPRITES, MANIFEST, PT_MAX_COLORS, CHAR_V2_MAX_COLORS, readPng, toHex, allowedColors, accentColors, readGpl, npcIds, itemIconIds, skillIconIds, statusIds, heIds, beastIds, sheetSpec, GRAY_RAMP, OUTLINE, SHEET_COLS, HS_ANIMS, HS_ORIGIN, HS_LAYERS, PORTRAIT_MAX_COLORS, ISO_PROP_STEP, ISO_DIRS, vhanimSize, appendManifestEntry, npcReplyPalette } from "./lib.mjs";
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args.splice(i, 2)[1] : d; };
@@ -88,8 +88,8 @@ function check(key, frame, iso = false, map = "", nine = 0, stat = false, blank 
     try { palette = npcReplyPalette(key.slice(10)); }
     catch (e) { return err(key, `không đọc được bảng màu nguồn LPC: ${e.message}`); }
   }
-  // Chân dung / biểu tượng và hiệu ứng fx_* (màu gốc của gói LPC) không theo bảng chung, chỉ giới hạn số màu.
-  const free = spec.kind === "portrait" || spec.kind === "ui2" || spec.kind === "fx" || spec.kind === "danhhieu" || spec.kind === "phaptuong" || spec.kind === "vhanim" || !!spec.static; // sheet tĩnh ComfyUI: bảng màu riêng từng loài, như chân dung
+  // Chân dung / biểu tượng, nhân vật chính v2 (`char_*`) và hiệu ứng fx_* không theo bảng chung, chỉ giới hạn số màu.
+  const free = spec.kind === "portrait" || spec.kind === "ui2" || spec.kind === "fx" || spec.kind === "danhhieu" || spec.kind === "phaptuong" || spec.kind === "vhanim" || spec.kind === "charv2" || !!spec.static; // sheet tĩnh ComfyUI: bảng màu riêng từng loài, như chân dung
   const bad = new Map(), used = new Set(); let semi = 0;
   for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
     const p = img.get(x, y);
@@ -106,7 +106,8 @@ function check(key, frame, iso = false, map = "", nine = 0, stat = false, blank 
     for (let i = 3; i < img.data.length; i += 4) { if (img.data[i] === 0) clear++; else if (img.data[i] === 255) opaque++; }
     if (!clear || !opaque) err(key, "icon nearest phải có cả chủ thể và nền trong suốt");
   }
-  if (free && !key.startsWith("fx_pfx_") && !spec.static && spec.kind !== "vhanim" && spec.kind !== "ui2" && spec.kind !== "danhhieu" && used.size > (spec.kind === "phaptuong" ? PT_MAX_COLORS : PORTRAIT_MAX_COLORS)) err(key, `${used.size} màu, ${spec.kind === "fx" ? "hiệu ứng" : spec.kind === "phaptuong" ? "pháp tướng" : "chân dung"} tối đa ${spec.kind === "phaptuong" ? PT_MAX_COLORS : PORTRAIT_MAX_COLORS}`);
+  const maxFreeColors = spec.kind === "charv2" ? CHAR_V2_MAX_COLORS : spec.kind === "phaptuong" ? PT_MAX_COLORS : PORTRAIT_MAX_COLORS;
+  if (free && !key.startsWith("fx_pfx_") && !spec.static && spec.kind !== "vhanim" && spec.kind !== "ui2" && spec.kind !== "danhhieu" && used.size > maxFreeColors) err(key, `${used.size} màu, ${spec.kind === "fx" ? "hiệu ứng" : spec.kind === "phaptuong" ? "pháp tướng" : spec.kind === "charv2" ? "nhân vật v2" : "chân dung"} tối đa ${maxFreeColors}`);
   if (spec.npc && !(npcIds_ ??= npcIds()).has(spec.npc)) err(key, `không có NPC "${spec.npc}" trong NPCS (shared/data.ts)`);
   if (spec.status && !(statusIds_ ??= statusIds()).has(spec.status)) err(key, `không có trạng thái / buff "${spec.status}" trong STATUS_IDS / BUFF_IDS / BEAST_BUFF_IDS (shared/data.ts)`);
   if (spec.beast && !(beastIds_ ??= beastIds()).has(spec.beast)) err(key, `không có loài "${spec.beast}" trong BEASTS (shared/data.ts)`);
@@ -154,6 +155,11 @@ function check(key, frame, iso = false, map = "", nine = 0, stat = false, blank 
     for (let r = 0; r < 4; r++) for (let c = 0; c < SHEET_COLS; c++) if ((r === 3 || c >= 12) && !cellEmpty(img, ...at(r, c), fw, fh)) stray.push([r, c]);
     if (stray.length) err(key, `phụ thể vẽ vào ô client không đọc (cột 12–15 hoặc hàng 3): ` + stray.map(([r, c]) => `(${r},${c})`).join(" "));
     if (cellEmpty(img, 0, 0, img.w, img.h)) err(key, `sheet trống hoàn toàn: ghi "blank": true vào manifest và xóa file ảnh + _n (client không tải nửa trống)`);
+  } else if (spec.kind === "charv2") {
+    const empty = [];
+    for (let r = 0; r < spec.rows; r++) for (let c = 0; c < spec.cols; c++) if (cellEmpty(img, c * fw, r * fh, fw, fh)) empty.push(`(${r},${c})`);
+    if (empty.length) err(key, `thiếu ${empty.length} khung: ${empty.slice(0, 10).join(" ")}`);
+    if (!used.has(OUTLINE)) err(key, `thiếu viền ${OUTLINE}`);
   } else if (spec.kind === "beast" || spec.kind === "fx" || spec.kind === "npc-reply") {
     const grid = key.startsWith("fx_pfx_"); // pixelfx (#1802): lưới nhiều hàng; ô đầu và ô cuối phải có hình (importer đã cắt khung trống ở đầu / đuôi); khung trống Ở GIỮA là nhịp nghỉ hợp lệ của hiệu ứng
     if (spec.kind === "fx" && !grid && img.h !== fh) err(key, `hiệu ứng phải là dải một hàng khung ${fw}×${fh}`);

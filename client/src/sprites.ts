@@ -464,6 +464,14 @@ function sheetSpec(key: string, frame?: readonly [number, number], iso = false):
   // Pháp tướng Võ Hồn Chân Thân (#482): sheet 16 cột × 5 hàng, khung 160 (PT_FRAME); không có normal map. Do phapTuong.ts dùng.
   if ((m = key.match(/^pt_([a-z_]+)$/))) return { url: `phaptuong/${m[1]}.png`, frame: [PT_FRAME, PT_FRAME] };
   if ((m = key.match(/^lpc_([a-z0-9_]+)$/))) return { url: `iso/lpc/${m[1]}.png`, frame: [ISO_HS_FRAME, ISO_HS_FRAME] };
+  // Nhân vật chính mới v2 (Phương án B — dáng cao thanh tú 128×128, Q61 / charRenderer.ts): 5 hàng hướng × số khung anim.
+  if ((m = key.match(/^char_([a-z_]+)_([mf])_(idle|walk|run|attack|cast|hurt|ult)$/))) return { url: `chars_v2/${m[1]}/${key}.png`, frame: frame ?? [128, 128] };
+  // Cơ Giáp Khổng Lồ 4 bậc (Hoàng → Hồng, 160×160, 5 hàng hướng × số khung anim).
+  if ((m = key.match(/^mecha_(hoang|tu|hac|hong)_(idle|walk|attack|ult|eject)$/))) return { url: `chars_v2/mecha/${key}.png`, frame: frame ?? [160, 160] };
+  // Biến hình Toàn Thân Đấu Khải 1→4 Tự (128×128, 5 hàng hướng × số khung anim).
+  if ((m = key.match(/^dk_([1-4])_(idle|fly|attack|ult)$/))) return { url: `chars_v2/dk/${key}.png`, frame: frame ?? [128, 128] };
+  // 8 NPC Phương án B Phòng Tập Dev v2 (128×128, 5 hàng hướng × 4 khung idle).
+  if ((m = key.match(/^npc_sb_([a-z_]+)_(idle)$/))) return { url: `chars_v2/npc_sb/${key}.png`, frame: frame ?? [128, 128] };
   return null;
 }
 
@@ -495,7 +503,7 @@ export function preloadSprites(scene: Phaser.Scene, lpc?: (names: Set<string>, r
       const key = typeof e === "string" ? e : e.key, iso = typeof e !== "string" && !!e.iso;
       if (/^npc_reply_/.test(key)) { replyNames.add(key.slice(10)); continue; }
       if (/^lpc_/.test(key)) { lpcNames.add(key.slice(4)); continue; }
-      if (iso && !/^(vh|vhanim|vkanim|beast|fx|pt|danh_hieu_(khung|dau|clip|hat))_/.test(key)) continue;
+      if (iso && !/^(vh|vhanim|vkanim|beast|fx|pt|char|mecha|danh_hieu_(khung|dau|clip|hat))_/.test(key)) continue;
       if (typeof e !== "string" && e.anim && /^beast_[a-z_]+_anim$/.test(key)) { const L = parseLayout(e.anim); ANIM_LAYOUTS.set(key, L); markPartialAnim(key, !!L.dirsOk); }
       if (typeof e !== "string" && /^(vhanim|vkanim)_[a-z_]+_[bf]$/.test(key)) { const L = parsePhuLayout(e.anim, e.frame); if (L) PHU_LAYOUTS.set(key, L); else console.warn(`[sprites] anim của ${key} không hợp lệ: phụ thể chạy nhánh cũ`); }
       if (typeof e !== "string" && e.lpc && key.startsWith("beast_")) LPC_BEASTS.add(key);
@@ -507,11 +515,12 @@ export function preloadSprites(scene: Phaser.Scene, lpc?: (names: Set<string>, r
       // Pháp tướng (2560×800 × 35) cũng tải theo nhu cầu (wantPhapTuong).
       // Hồn thú (134 file) cũng tải theo loài đang có trong tầm (wantBeast).
       // Hiệu ứng chiêu `fx_sk_*` theo võ hồn (wantSkillFx, bước 4).
-      if (iso && spec.frame && (/^(vh|vhanim|vkanim|pt|beast)_/.test(key) || isLazySkillFx(key))) { registerVohonSheet(key, BASE + spec.url, spec.frame); continue; }
+      // Nhân vật chính v2 (`char_*`, 84 sheet) và Cơ Giáp (`mecha_*`, 20 sheet) cũng tải lười theo Con Đường & Giới tính (wantCharV2/wantMechaV2).
+      if (iso && spec.frame && (/^(vh|vhanim|vkanim|pt|beast|char|mecha|dk|npc_sb)_/.test(key) || isLazySkillFx(key))) { registerVohonSheet(key, BASE + spec.url, spec.frame); continue; }
       if (spec.frame) scene.load.spritesheet(key, BASE + spec.url, { frameWidth: spec.frame[0], frameHeight: spec.frame[1] });
       else scene.load.image(key, BASE + spec.url);
       // Normal map của bộ hồn sư / phụ thể isometric (`<ảnh>_n.png`, 10.7): tải riêng, GameScene gắn vào texture (attachNormal).
-      if (iso && !key.startsWith("fx_") && !key.startsWith("pt_") && !key.startsWith("danh_hieu_") && lightingOn(scene.game)) scene.load.image(`${key}_n`, BASE + spec.url.replace(/\.png$/, "_n.png"));
+      if (iso && !key.startsWith("fx_") && !key.startsWith("pt_") && !key.startsWith("danh_hieu_") && !key.startsWith("char_") && !key.startsWith("mecha_") && !key.startsWith("dk_") && !key.startsWith("npc_sb_") && lightingOn(scene.game)) scene.load.image(`${key}_n`, BASE + spec.url.replace(/\.png$/, "_n.png"));
     }
     lpc?.(lpcNames, replyNames);
     after?.(); // sau khi manifest đã ghi spec (vohonLazy): nơi gọi xin thêm sheet cần ngay
