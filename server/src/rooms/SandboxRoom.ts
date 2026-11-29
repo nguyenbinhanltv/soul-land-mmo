@@ -104,6 +104,7 @@ export class SandboxRoom extends MapRoom {
   private pathEngine = new SandboxPathEngine(this);
 
   override get fogOn() { return false; }
+  override get pathEnabled() { return false; }
 
   async onCreate() {
     if (process.env.DEV_SANDBOX !== "1") {

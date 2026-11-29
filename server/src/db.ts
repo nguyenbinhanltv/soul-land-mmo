@@ -10,6 +10,10 @@ import { DEFAULT_LOOKS, parseLooks, encodeLpc, decodeLpc, presetToLpc, parseTeam
   BONE_ITEM, CORE_ITEM, EQUIP_ITEM, EQUIP_SLOTS, resonanceProgress, resonanceLevels, resonanceRankValue, resonanceRankCompare,
   RESONANCE_RANK_PAGE_SIZE, RESONANCE_RANK_PAGE_MAX, RESONANCE_RANK_CACHE, RANK_BOARD_CACHE, RANK_PAGE_MAX, RANK_PAGE_DEPTH, rankCompare, tongDef,
   ACHV_COUNTERS, achvDef, titleDef, BEASTS, itemDef, RING_ITEM, MAIL, MAIL_KINDS, type MailItem, type AchvCounter, type RankLineupSlot, type Looks, type QuestProgress, type ArenaRecord, type ResonanceRankRow, type ResonanceRankValue } from "../../shared/data.ts";
+import {
+  MAX_CHAR_SLOTS, REPATH_MAX_LEVEL, defaultPathData, parsePathData,
+  type CultivationPathId, type GenderId, type PathDataV2, type PlayerCharSummary,
+} from "../../shared/v2.ts";
 
 /** Một võ hồn tài khoản sở hữu (một dòng bảng `vohons`). Mỗi võ hồn có cấp, kinh nghiệm, hồn hoàn riêng. */
 export interface Character {
@@ -129,7 +133,7 @@ const seedItems = (items: SeedItem[], rowOf: (code: string) => number): Item[] =
 };
 /** Các bảng xoá khi `removeTestAccount` (theo thứ tự xoá; kết quả trả số dòng mỗi bảng). */
 const REMOVE_TABLES = ["items", "teams", "vohons", "quests", "waypoints", "boss_claims", "auto_hunt", "auto_offline", "tong_points", "arena_ratings", "arena_pairs", "arena_elo_day", "rank_scores", "checkin_state", "achv_state", "title_owned", "title_equipped", "bestiary", "mail",
-  "friends", "blocks", "map_fog", "sessions", "characters", "inventory", "accounts"] as const;
+  "friends", "blocks", "map_fog", "sessions", "player_chars", "characters", "inventory", "accounts"] as const;
 const copyItem = (i: Item): Item => ({ ...i, stats: i.stats == null ? null : structuredClone(i.stats) });
 const copyQuest = (q: QuestProgress): QuestProgress => ({ ...q, prog: [...q.prog] });
 const copySold = (r: SoldRow): SoldRow => ({ ...r, item: copyItem(r.item) });
@@ -440,6 +444,21 @@ export interface Store {
   markTest(accountId: number): Promise<void>;
   /** Xoá sạch tài khoản TEST `name` (mọi bảng tham chiếu, rồi dòng `accounts`) trong MỘT transaction; trả số dòng đã xoá mỗi bảng. Không có cờ `is_test` thì ném lỗi. */
   removeTestAccount(name: string): Promise<Record<string, number>>;
+  // ---------- Đa Nhân Vật v2 (tối đa 3 ô / tài khoản, 044_player_chars.sql) ----------
+  listPlayerChars(accountId: number): Promise<{ chars: PlayerCharSummary[]; activeCharId: number | null }>;
+  createPlayerChar(
+    accountId: number,
+    input: { slot?: number; name: string; gender: GenderId; path: CultivationPathId; vohon?: string },
+  ): Promise<{ char: PlayerCharSummary } | { error: "slots_full" | "slot_taken" | "name_taken" }>;
+  selectPlayerChar(accountId: number, charId: number): Promise<PlayerCharSummary | null>;
+  deletePlayerChar(accountId: number, charId: number): Promise<boolean>;
+  repathPlayerChar(
+    accountId: number,
+    charId: number,
+    newPath: CultivationPathId,
+  ): Promise<{ char: PlayerCharSummary } | { error: "not_found" | "used" | "level_high" | "same" }>;
+  /** Lưu bền dữ liệu tiến hóa Con Đường (`player_chars.path_data`, Giai đoạn E). */
+  savePlayerCharPathData(accountId: number, charId: number, pathData: PathDataV2): Promise<boolean>;
 }
 
 // scrypt bất đồng bộ (threadpool của libuv): bản Sync mất vài chục ms mỗi lần trên luồng chính, đăng nhập dồn dập làm đứng tick mọi phòng.
@@ -627,6 +646,7 @@ export class MemoryStore implements Store {
   teams = new Map<number, number[]>();  // accountId -> đội hình (vohons.id theo ô, 0 = trống)
   locs = new Map<number, { mapId: string | null; x: number | null; y: number | null; file: string | null }>(); // accountId -> accounts.map_id, pos_x, pos_y, map_file
   bags = new Map<number, Bag>();        // accountId -> túi đồ (bảng items) và Hồn Tệ (accounts.hon_te)
+  itemOwners = new Map<string, number>(); // itemId -> accountId: tra cứu O(1) trong checkBag (tránh quét O(N²) trên mọi tài khoản)
   starter = new Set<number>();          // accountId đã nhận vật phẩm khởi đầu (accounts.starter_items)
   claims = new Map<string, number>();   // "accountId|day|kind" -> số lần nhận thưởng boss (bảng boss_claims, BĐ5)
   quests = new Map<number, QuestProgress[]>(); // accountId -> tiến độ nhiệm vụ từng chuỗi (bảng quests, 6.2)
@@ -652,6 +672,9 @@ export class MemoryStore implements Store {
   achv = new Map<number, AchvRow>(); // accountId -> Thành Tựu (bảng achv_state, mục 5.23)
   mails = new Map<number, MailStored[]>(); // accountId -> Thư (bảng mail, mục 5.24)
   mailSeq = 1;
+  playerChars = new Map<number, PlayerCharSummary & { deletedAt: number | null; nameKey: string }>(); // player_chars.id -> nhân vật v2
+  activeChar = new Map<number, number>(); // accountId -> accounts.active_char_id
+  charSeq = 1;
   seq = 1; rowSeq = 1;
   async init() { console.warn("⚠  Chưa có DATABASE_URL: dữ liệu chỉ lưu trong RAM."); }
   async close() {}
@@ -798,13 +821,20 @@ export class MemoryStore implements Store {
    * Ghi túi (đã kiểm tra) cùng tiến độ nhiệm vụ: như writeBag của PgStore, chuỗi có trong `bag.quests` thì thay, chuỗi khác giữ nguyên;
    * có bài khảo hạch hằng ngày (tông vụ, #197) thì bỏ bài khảo hạch (tông vụ) của các ngày khác.
    */
+  /** Cập nhật chỉ mục itemId -> accountId khi thay / xoá túi của một tài khoản. */
+  private syncItemOwners(accountId: number, prev: Bag | undefined, next: Bag | null) {
+    if (prev) for (const i of prev.items) if (this.itemOwners.get(i.id) === accountId) this.itemOwners.delete(i.id);
+    if (next) for (const i of next.items) this.itemOwners.set(i.id, accountId);
+  }
   putBag(accountId: number, bag: Bag) {
     for (const t of bag.tongPts ?? []) this.bumpTong(accountId, t.week, t.tong, t.n);
     const { quests, slots, sell, sold, ...rest } = copyBag(bag), prev = this.bags.get(accountId), old = prev?.slots;
     // Bộ lọc / danh sách tự bán (#216): thiếu khi ghi thì giữ bản đang lưu, như writeBag.
     const keepSell = sell !== undefined ? sell : prev?.sell, keepSold = sold ?? prev?.sold;
-    this.bags.set(accountId, { ...rest, ...(slots !== undefined || old !== undefined ? { slots: Math.max(slots ?? 0, old ?? 0) } : {}),
-      ...(keepSell !== undefined ? { sell: keepSell } : {}), ...(keepSold ? { sold: keepSold } : {}) });
+    const saved: Bag = { ...rest, ...(slots !== undefined || old !== undefined ? { slots: Math.max(slots ?? 0, old ?? 0) } : {}),
+      ...(keepSell !== undefined ? { sell: keepSell } : {}), ...(keepSold ? { sold: keepSold } : {}) };
+    this.syncItemOwners(accountId, prev, saved);
+    this.bags.set(accountId, saved);
     if (quests) {
       const daily = quests.some((x) => isDaily(x.chain)), tong = quests.some((x) => isTongTask(x.chain));
       const keep = (this.quests.get(accountId) ?? []).filter((q) => !quests.some((x) => x.chain === q.chain) && !(daily && isDaily(q.chain))
@@ -816,8 +846,10 @@ export class MemoryStore implements Store {
   checkBag(accountId: number, bag: Bag) {
     bagOk(bag);
     for (const l of bag.lock ?? []) { const x = this.bags.get(accountId)?.items.find((i) => i.id === l.id); if (x && x.enhance !== l.enhance) throw new Error(`Món ${l.id} đã đổi cấp ở nơi khác.`); }
-    for (const [acc, b] of this.bags)
-      if (acc !== accountId && b.items.some((i) => bag.items.some((j) => j.id === i.id))) throw new Error("Id món đồ thuộc tài khoản khác.");
+    for (const j of bag.items) {
+      const owner = this.itemOwners.get(j.id);
+      if (owner !== undefined && owner !== accountId) throw new Error("Id món đồ thuộc tài khoản khác.");
+    }
     for (const i of bag.items)
       if (i.vohonId !== null && this.rows.get(i.vohonId)?.accountId !== accountId) throw new Error(`Võ hồn #${i.vohonId} không thuộc tài khoản #${accountId}.`);
   }
@@ -825,9 +857,10 @@ export class MemoryStore implements Store {
     let b = this.bags.get(accountId) ?? { items: [], honTe: 0 };
     const fresh = !this.starter.has(accountId);
     if (fresh) {
+      const prev = this.bags.get(accountId);
       const next = { ...b, items: [...b.items, ...starter] };
       this.checkBag(accountId, next);
-      b = copyBag(next); this.bags.set(accountId, b); this.starter.add(accountId);
+      b = copyBag(next); this.syncItemOwners(accountId, prev, b); this.bags.set(accountId, b); this.starter.add(accountId);
     }
     return { bag: { ...copyBag(b), slots: bagSlotsOf(b.slots), quests: (this.quests.get(accountId) ?? []).map(copyQuest) }, starter: fresh };
   }
@@ -1166,6 +1199,7 @@ export class MemoryStore implements Store {
     for (const [rid, c] of this.rows) if (c.accountId === id) this.rows.delete(rid);
     for (const k of [...this.tongPts.keys()]) if (this.tongPts.get(k)!.accountId === id) this.tongPts.delete(k);
     for (const k of [...this.claims.keys()]) if (k.startsWith(`${id}|`)) this.claims.delete(k);
+    this.syncItemOwners(id, this.bags.get(id), null);
     for (const m of [this.active, this.teams, this.bags, this.quests, this.wps, this.autos, this.offline, this.tongs, this.fogs]) m.delete(id);
     const rowOf = new Map<string, number>();
     for (const v of data.vohons) {
@@ -1206,11 +1240,126 @@ export class MemoryStore implements Store {
     this.checkin.delete(id); this.achv.delete(id); this.titles.delete(id); this.titleEq.delete(id); this.dex.delete(id); this.mails.delete(id);
     for (const t of tokens) this.sessions.delete(t);
     for (const [k, a] of this.identities) if (a === id) this.identities.delete(k);
+    this.syncItemOwners(id, this.bags.get(id), null);
     for (const m of [this.active, this.teams, this.bags, this.quests, this.wps, this.autos, this.offline, this.tongs, this.arena, this.locs, this.looks, this.looksChanges, this.friends, this.blocks, this.names, this.fogs])
       m.delete(id);
     for (const m of [this.friends, this.blocks]) for (const set of m.values()) set.delete(id);
     this.starter.delete(id); this.tests.delete(id); this.accounts.delete(key);
+    let pcRemoved = 0;
+    for (const [cid, ch] of this.playerChars) if (ch.accountId === id) { this.playerChars.delete(cid); pcRemoved++; }
+    this.activeChar.delete(id);
+    n.player_chars = pcRemoved;
     return n;
+  }
+
+  private copyChar(c: PlayerCharSummary): PlayerCharSummary {
+    return { ...c, pathData: structuredClone(c.pathData) };
+  }
+
+  async listPlayerChars(accountId: number) {
+    let alive = [...this.playerChars.values()].filter((c) => c.accountId === accountId && c.deletedAt === null);
+    const hasAnyEver = [...this.playerChars.values()].some((c) => c.accountId === accountId);
+    // Tự động bọc tài khoản v1 đã có võ hồn sang Ô #1 (khớp migration 044_player_chars.sql) khi chưa từng có ô nhân vật nào
+    if (!alive.length && !hasAnyEver) {
+      const owned = this.owned(accountId);
+      if (owned.length) {
+        const lk = this.looks.get(accountId);
+        const activeRow = this.rows.get(this.active.get(accountId) ?? 0) ?? owned[0];
+        const maxLv = Math.max(1, ...owned.map((v) => v.level));
+        const charName = this.names.get(accountId) ?? `Hồn Sư ${accountId}`;
+        const id = this.charSeq++;
+        const row = {
+          id, accountId, slot: 1, name: charName, nameKey: nameKey(charName),
+          gender: (lk?.sex === 1 ? "female" : "male") as GenderId,
+          path: "hon_su" as CultivationPathId,
+          level: Math.min(100, maxLv), xp: 0,
+          mapId: resolveMap(this.locs.get(accountId)?.mapId),
+          repathUsed: false,
+          pathData: { ...defaultPathData("hon_su", activeRow.vohon), twinUnlocked: maxLv >= 50 },
+          createdAt: Date.now(), deletedAt: null,
+        };
+        this.playerChars.set(id, row);
+        this.activeChar.set(accountId, id);
+        alive = [row];
+      }
+    }
+    alive.sort((a, b) => a.slot - b.slot);
+    let act = this.activeChar.get(accountId) ?? null;
+    if (act !== null && !alive.some((c) => c.id === act)) {
+      act = alive[0]?.id ?? null;
+      if (act !== null) this.activeChar.set(accountId, act);
+      else this.activeChar.delete(accountId);
+    }
+    return { chars: alive.map((c) => this.copyChar(c)), activeCharId: act };
+  }
+
+  async createPlayerChar(
+    accountId: number,
+    input: { slot?: number; name: string; gender: GenderId; path: CultivationPathId; vohon?: string },
+  ) {
+    const cur = (await this.listPlayerChars(accountId)).chars;
+    if (cur.length >= MAX_CHAR_SLOTS) return { error: "slots_full" as const };
+    const usedSlots = new Set(cur.map((c) => c.slot));
+    let slot = input.slot ?? 0;
+    if (slot < 1 || slot > MAX_CHAR_SLOTS) {
+      for (let s = 1; s <= MAX_CHAR_SLOTS; s++) if (!usedSlots.has(s)) { slot = s; break; }
+    }
+    if (usedSlots.has(slot)) return { error: "slot_taken" as const };
+    const nk = nameKey(input.name);
+    for (const c of this.playerChars.values()) {
+      if (c.deletedAt === null && c.nameKey === nk) return { error: "name_taken" as const };
+    }
+    const id = this.charSeq++;
+    const row = {
+      id, accountId, slot, name: input.name, nameKey: nk,
+      gender: input.gender, path: input.path, level: 1, xp: 0,
+      mapId: DEFAULT_MAP, repathUsed: false,
+      pathData: defaultPathData(input.path, input.vohon),
+      createdAt: Date.now(), deletedAt: null,
+    };
+    this.playerChars.set(id, row);
+    if (!this.activeChar.has(accountId)) this.activeChar.set(accountId, id);
+    return { char: this.copyChar(row) };
+  }
+
+  async selectPlayerChar(accountId: number, charId: number) {
+    const c = this.playerChars.get(charId);
+    if (!c || c.accountId !== accountId || c.deletedAt !== null) return null;
+    this.activeChar.set(accountId, c.id);
+    return this.copyChar(c);
+  }
+
+  async deletePlayerChar(accountId: number, charId: number) {
+    const c = this.playerChars.get(charId);
+    if (!c || c.accountId !== accountId || c.deletedAt !== null) return false;
+    c.deletedAt = Date.now();
+    if (this.activeChar.get(accountId) === charId) {
+      const next = [...this.playerChars.values()]
+        .filter((x) => x.accountId === accountId && x.deletedAt === null)
+        .sort((a, b) => a.slot - b.slot)[0];
+      if (next) this.activeChar.set(accountId, next.id);
+      else this.activeChar.delete(accountId);
+    }
+    return true;
+  }
+
+  async repathPlayerChar(accountId: number, charId: number, newPath: CultivationPathId) {
+    const c = this.playerChars.get(charId);
+    if (!c || c.accountId !== accountId || c.deletedAt !== null) return { error: "not_found" as const };
+    if (c.path === newPath) return { error: "same" as const };
+    if (c.repathUsed) return { error: "used" as const };
+    if (c.level > REPATH_MAX_LEVEL) return { error: "level_high" as const };
+    c.path = newPath;
+    c.repathUsed = true;
+    c.pathData = defaultPathData(newPath);
+    return { char: this.copyChar(c) };
+  }
+
+  async savePlayerCharPathData(accountId: number, charId: number, pathData: PathDataV2) {
+    const c = this.playerChars.get(charId);
+    if (!c || c.accountId !== accountId || c.deletedAt !== null) return false;
+    c.pathData = parsePathData(c.path, pathData);
+    return true;
   }
 }
 
@@ -2295,6 +2444,191 @@ export class PgStore implements Store {
       await db.query("ROLLBACK").catch(() => {});
       throw e;
     } finally { db.release(); }
+  }
+
+  private mapCharRow(r: Record<string, unknown>): PlayerCharSummary {
+    const path = (typeof r.path === "string" ? r.path : "hon_su") as CultivationPathId;
+    return {
+      id: Number(r.id),
+      accountId: Number(r.account_id),
+      slot: Number(r.slot),
+      name: String(r.name),
+      gender: (r.gender === "female" ? "female" : "male") as GenderId,
+      path,
+      level: Number(r.level) || 1,
+      xp: Number(r.xp) || 0,
+      mapId: resolveMap(typeof r.map_id === "string" ? r.map_id : DEFAULT_MAP),
+      repathUsed: !!r.repath_used,
+      pathData: parsePathData(path, r.path_data),
+      createdAt: r.created_at ? new Date(String(r.created_at)).getTime() : Date.now(),
+    };
+  }
+
+  async listPlayerChars(accountId: number) {
+    let [r, acc] = await Promise.all([
+      this.pool.query(
+        `SELECT id, account_id, slot, name, gender, path, level, xp, map_id, repath_used, path_data, created_at
+         FROM player_chars WHERE account_id = $1 AND deleted_at IS NULL ORDER BY slot ASC`,
+        [accountId],
+      ),
+      this.pool.query("SELECT active_char_id, name, name_key, sex, map_id, active_vohon FROM accounts WHERE id = $1", [accountId]),
+    ]);
+    // Tự động bọc tài khoản mới thức tỉnh / v1 sang Ô #1 (khớp MemoryStore & migration 044_player_chars.sql) nếu chưa từng có dòng player_chars nào
+    if (!r.rows.length && acc.rows.length) {
+      const ever = await this.pool.query("SELECT 1 FROM player_chars WHERE account_id = $1 LIMIT 1", [accountId]);
+      if (!ever.rows.length) {
+        const vh = await this.pool.query(
+          "SELECT id, vohon, level FROM vohons WHERE account_id = $1 ORDER BY level DESC, id ASC",
+          [accountId],
+        );
+        if (vh.rows.length) {
+          const a = acc.rows[0];
+          const maxLv = Math.max(1, Math.min(100, Number(vh.rows[0].level ?? 1)));
+          const activeVh = vh.rows.find((v) => String(v.id) === String(a.active_vohon)) ?? vh.rows[0];
+          const charName = String(a.name ?? `Hồn Sư ${accountId}`);
+          const ins = await this.pool.query(
+            `INSERT INTO player_chars (account_id, slot, name, name_key, gender, path, level, xp, map_id, path_data)
+             VALUES ($1, 1, $2, $3, $4, 'hon_su', $5, 0, $6, $7::jsonb)
+             ON CONFLICT DO NOTHING
+             RETURNING id, account_id, slot, name, gender, path, level, xp, map_id, repath_used, path_data, created_at`,
+            [
+              accountId,
+              charName,
+              String(a.name_key ?? nameKey(charName)),
+              Number(a.sex ?? 0) === 1 ? "female" : "male",
+              maxLv,
+              resolveMap(a.map_id),
+              JSON.stringify({ ...defaultPathData("hon_su", String(activeVh.vohon)), twinUnlocked: maxLv >= 50 }),
+            ],
+          );
+          if (ins.rows.length) {
+            r = ins;
+            await this.pool.query("UPDATE accounts SET active_char_id = $2 WHERE id = $1 AND active_char_id IS NULL", [accountId, ins.rows[0].id]);
+            acc.rows[0].active_char_id = acc.rows[0].active_char_id ?? ins.rows[0].id;
+          }
+        }
+      }
+    }
+    const chars = r.rows.map((x) => this.mapCharRow(x));
+    let activeCharId: number | null = acc.rows[0]?.active_char_id != null ? Number(acc.rows[0].active_char_id) : null;
+    if (activeCharId !== null && !chars.some((c) => c.id === activeCharId)) {
+      activeCharId = chars[0]?.id ?? null;
+      await this.pool.query("UPDATE accounts SET active_char_id = $2 WHERE id = $1", [accountId, activeCharId]);
+    }
+    return { chars, activeCharId };
+  }
+
+  async createPlayerChar(
+    accountId: number,
+    input: { slot?: number; name: string; gender: GenderId; path: CultivationPathId; vohon?: string },
+  ) {
+    const db = await this.pool.connect();
+    try {
+      await db.query("BEGIN");
+      const cur = await db.query(
+        "SELECT slot FROM player_chars WHERE account_id = $1 AND deleted_at IS NULL FOR UPDATE",
+        [accountId],
+      );
+      if (cur.rows.length >= MAX_CHAR_SLOTS) { await db.query("ROLLBACK"); return { error: "slots_full" as const }; }
+      const used = new Set(cur.rows.map((x) => Number(x.slot)));
+      let slot = input.slot ?? 0;
+      if (slot < 1 || slot > MAX_CHAR_SLOTS) {
+        for (let s = 1; s <= MAX_CHAR_SLOTS; s++) if (!used.has(s)) { slot = s; break; }
+      }
+      if (used.has(slot)) { await db.query("ROLLBACK"); return { error: "slot_taken" as const }; }
+      const nk = nameKey(input.name);
+      const pd = defaultPathData(input.path, input.vohon);
+      const ins = await db.query(
+        `INSERT INTO player_chars (account_id, slot, name, name_key, gender, path, level, xp, map_id, path_data)
+         VALUES ($1, $2, $3, $4, $5, $6, 1, 0, $7, $8::jsonb)
+         RETURNING id, account_id, slot, name, gender, path, level, xp, map_id, repath_used, path_data, created_at`,
+        [accountId, slot, input.name, nk, input.gender, input.path, DEFAULT_MAP, JSON.stringify(pd)],
+      );
+      const char = this.mapCharRow(ins.rows[0]);
+      await db.query("UPDATE accounts SET active_char_id = COALESCE(active_char_id, $2) WHERE id = $1", [accountId, char.id]);
+      await db.query("COMMIT");
+      return { char };
+    } catch (e: unknown) {
+      await db.query("ROLLBACK").catch(() => {});
+      const code = (e as { code?: string; constraint?: string })?.code;
+      const con = (e as { constraint?: string })?.constraint ?? "";
+      if (code === "23505") {
+        if (con.includes("slot")) return { error: "slot_taken" as const };
+        return { error: "name_taken" as const };
+      }
+      throw e;
+    } finally { db.release(); }
+  }
+
+  async selectPlayerChar(accountId: number, charId: number) {
+    const r = await this.pool.query(
+      `SELECT id, account_id, slot, name, gender, path, level, xp, map_id, repath_used, path_data, created_at
+       FROM player_chars WHERE id = $1 AND account_id = $2 AND deleted_at IS NULL`,
+      [charId, accountId],
+    );
+    if (!r.rowCount) return null;
+    await this.pool.query("UPDATE accounts SET active_char_id = $2 WHERE id = $1", [accountId, charId]);
+    return this.mapCharRow(r.rows[0]);
+  }
+
+  async deletePlayerChar(accountId: number, charId: number) {
+    const db = await this.pool.connect();
+    try {
+      await db.query("BEGIN");
+      const r = await db.query(
+        "UPDATE player_chars SET deleted_at = now() WHERE id = $1 AND account_id = $2 AND deleted_at IS NULL",
+        [charId, accountId],
+      );
+      if (!r.rowCount) { await db.query("ROLLBACK"); return false; }
+      const next = await db.query(
+        "SELECT id FROM player_chars WHERE account_id = $1 AND deleted_at IS NULL ORDER BY slot ASC LIMIT 1",
+        [accountId],
+      );
+      const nextId = next.rows[0]?.id ? Number(next.rows[0].id) : null;
+      await db.query("UPDATE accounts SET active_char_id = $2 WHERE id = $1 AND active_char_id = $3", [accountId, nextId, charId]);
+      await db.query("COMMIT");
+      return true;
+    } catch (e) {
+      await db.query("ROLLBACK").catch(() => {});
+      throw e;
+    } finally { db.release(); }
+  }
+
+  async repathPlayerChar(accountId: number, charId: number, newPath: CultivationPathId) {
+    const db = await this.pool.connect();
+    try {
+      await db.query("BEGIN");
+      const cur = await db.query(
+        "SELECT id, path, level, repath_used FROM player_chars WHERE id = $1 AND account_id = $2 AND deleted_at IS NULL FOR UPDATE",
+        [charId, accountId],
+      );
+      if (!cur.rowCount) { await db.query("ROLLBACK"); return { error: "not_found" as const }; }
+      const row = cur.rows[0];
+      if (row.path === newPath) { await db.query("ROLLBACK"); return { error: "same" as const }; }
+      if (row.repath_used) { await db.query("ROLLBACK"); return { error: "used" as const }; }
+      if (Number(row.level) > REPATH_MAX_LEVEL) { await db.query("ROLLBACK"); return { error: "level_high" as const }; }
+      const pd = defaultPathData(newPath);
+      const upd = await db.query(
+        `UPDATE player_chars SET path = $3, repath_used = true, path_data = $4::jsonb
+         WHERE id = $1 AND account_id = $2 AND deleted_at IS NULL
+         RETURNING id, account_id, slot, name, gender, path, level, xp, map_id, repath_used, path_data, created_at`,
+        [charId, accountId, newPath, JSON.stringify(pd)],
+      );
+      await db.query("COMMIT");
+      return { char: this.mapCharRow(upd.rows[0]) };
+    } catch (e) {
+      await db.query("ROLLBACK").catch(() => {});
+      throw e;
+    } finally { db.release(); }
+  }
+
+  async savePlayerCharPathData(accountId: number, charId: number, pathData: PathDataV2) {
+    const r = await this.pool.query(
+      `UPDATE player_chars SET path_data = $3::jsonb
+       WHERE id = $1 AND account_id = $2 AND deleted_at IS NULL`,
+      [charId, accountId, JSON.stringify(pathData)],
+    );
+    return (r.rowCount ?? 0) > 0;
   }
 }
 

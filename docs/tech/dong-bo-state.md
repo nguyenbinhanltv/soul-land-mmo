@@ -40,6 +40,7 @@ Thêm / đổi trường ở `schema.ts` thì sửa bảng này (kiểm (h) củ
 | `auto` | boolean | đang tự săn (chữ "Tự động" trên đầu) | |
 | `tong` | uint8 | tông môn + 1 (0 = không) | |
 | `titleId` | string | Danh Hiệu đang đeo (mã `TITLE_DEFS`, mục 5.25); "" = danh hiệu cấp mặc định, client suy từ `level` | |
+| `path`, `pathForm`, `pathTier`, `pvpFlag` | uint8 | Kiến trúc v2: chỉ số Con Đường Tu Luyện (`CULTIVATION_PATHS`), trạng thái biến hình công khai (`PATH_FORM`), bậc Đạo, và cờ Chính–Tà Opt-in (`0` PvE, `1` Hộ Đạo Sứ, `2` Tà Hồn Truy Nã); tài nguyên chi tiết đi tin riêng `path` | `paths/index.ts` |
 
 **`BeastState`**
 

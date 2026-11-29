@@ -40,6 +40,7 @@ import { ColdStacks } from "./cold.ts";
 import { _gmSetAdmin, type GmCmd } from "../gm.ts"; // lệnh GM của admin (#518)
 import { Tide } from "./tide.ts";
 import { LairSplit } from "./split.ts";
+import { PathManager } from "./paths/index.ts";
 import { itemLabel, shardCount } from "./items.ts";
 import { questBump } from "./questBump.ts";
 import { beastDmgOf, buffMask, contribOf, contributors, pickNearest, pickWeakest, fxPoint, spawnPointIn } from "./calc.ts";
@@ -133,6 +134,9 @@ export class MapRoom extends Room<MapState> {
   tide = new Tide(this);
   /** Hang chia phần luân phiên của Lưỡng Nghi Luân Chuyển / tơ Vạn Chu Phệ (#173, split.ts; phần đang hóa là vùng lưu lại của ground.ts). */
   split = new LairSplit(this);
+  /** Bộ điều phối 6 Con Đường Tu Luyện v2 & Chính–Tà Opt-in (`paths/index.ts`). */
+  pathMgr = new PathManager(this);
+  get pathEnabled() { return true; }
   /** Giây tới lần gửi tin `mini` (bản đồ nhỏ, SYNC_VIEW.mini) kế tiếp. */
   miniT = 0; fogT = 0; fogSendT = 0;
   /** PERF_LOG=1: đo thời gian tick / bản vá, ghi log mỗi 10 giây (đo hiệu năng 11.4). */
@@ -461,14 +465,21 @@ export class MapRoom extends Room<MapState> {
     this.onLimitedMsg("read", "calendar", (c, m: { op?: unknown; week?: unknown }) => calendarAction(this, c.sessionId, m)); // Lịch Hoạt Động (5.20): lịch tuần theo giờ server, chỉ đọc
     this.onMessage("chat", (c, m: unknown) => this.chatAction(c.sessionId, m)); // chat bản đồ / tổ đội / riêng / thế giới (#188)
     this.onMessage("friend", (c, m: unknown) => this.friendAction(c.sessionId, m)); // bạn bè và chặn (#195)
+    this.onLimitedMsg("social", "path", (c, m: unknown) => { if (this.pathEnabled) this.pathMgr.handleMessage(c, m); }); // Con Đường Tu Luyện v2 & cờ Hộ Đạo Sứ Opt-in
   }
 
-  onJoin(client: Client, o: unknown, auth: AuthData) { join.onJoin(this, client, o, auth); }
+  onJoin(client: Client, o: unknown, auth: AuthData) {
+    join.onJoin(this, client, o, auth);
+    if (this.pathEnabled) this.pathMgr.initPlayer(client, auth.accountId);
+  }
 
   /** Sự kiện boss / lịch (báo trước, tin `boss`, mục tiêu tự săn, lượt rương): logic ở `bossEvent.ts` (#702, E7), các hàm dưới chỉ chuyển tiếp để mọi nơi gọi như cũ; `tickDowns` ở lại vì `ArenaRoom` / `BiCanhRoom` override. */
   sendBossJoin(client: Client) { return bossEvent.sendBossJoin(this, client); }
 
-  onLeave(client: Client) { return join.onLeave(this, client); }
+  onLeave(client: Client) {
+    if (this.pathEnabled) this.pathMgr.removePlayer(client.sessionId);
+    return join.onLeave(this, client);
+  }
 
   async onDispose() {
     this.presence.unsubscribe("kick", this.kickSub);
@@ -790,7 +801,11 @@ export class MapRoom extends Room<MapState> {
   benchXp(id: string, v: Character, n: number) { loot.benchXp(this, id, v, n); }
   addXp(id: string, n: number) { loot.addXp(this, id, n); }
 
-  hurtPlayer(id: string, dmg: number, o: { dot?: boolean; chain?: boolean; pvp?: { dealt: number }; crit?: boolean } = {}): boolean { return combat.hurtPlayer(this, id, dmg, o); }
+  hurtPlayer(id: string, dmg: number, o: { dot?: boolean; chain?: boolean; pvp?: { dealt: number }; crit?: boolean } = {}): boolean {
+    const adj = this.pathEnabled ? this.pathMgr.interceptIncomingDamage(id, dmg) : dmg;
+    if (adj <= 0) return false;
+    return combat.hurtPlayer(this, id, adj, o);
+  }
 
   knockOut(id: string) { return combat.knockOut(this, id); }
   revive(id: string, rows: number[], where: string) { return combat.revive(this, id, rows, where); }
@@ -928,11 +943,14 @@ export class MapRoom extends Room<MapState> {
 
   boneSkill(c: Client, i: number) { return skill.boneSkill(this, c, i); }
 
-  damageBeast(bid: string, dmg: number, by: string, col: string, hit?: Hit, o: DmgOpt = {}) { return combat.damageBeast(this, bid, dmg, by, col, hit, o); }
+  damageBeast(bid: string, dmg: number, by: string, col: string, hit?: Hit, o: DmgOpt = {}) {
+    const adj = this.pathEnabled ? this.pathMgr.modifyOutgoingDamage(by, dmg) : dmg;
+    return combat.damageBeast(this, bid, adj, by, col, hit, o);
+  }
 
-  // ---------- Đối thủ người chơi (PvP chỉ có trong Đại Đấu Hồn Trường, mục 5.9, bước 7.2) ----------
-  /** Người chơi mà `id` đánh được lúc này. MapRoom: không ai (PvP ngoài rừng không có, mục 5.9); ArenaRoom ghi đè khi đang giao đấu. */
-  foesOf(_id: string): string[] { return []; }
+  // ---------- Đối thủ người chơi (Chính–Tà Opt-in ở MapRoom; ArenaRoom ghi đè khi đang giao đấu) ----------
+  /** Người chơi mà `id` đánh được lúc này. MapRoom: chỉ mở giữa Hộ Đạo Sứ (pvpFlag=1) và Tà Hồn Truy Nã (pvpFlag=2); người chơi PvE (0) luôn an toàn. */
+  foesOf(id: string): string[] { return this.pathEnabled ? this.pathMgr.optInFoesOf(id) : []; }
   /** Đối thủ trong bán kính (`foesOf` ở lại MapRoom vì `ArenaRoom` override): logic ở `combat.ts` (#702, E5b), hàm dưới chỉ chuyển tiếp. */
   foesNear(id: string, r: number, x: number, y: number) { return combat.foesNear(this, id, r, x, y); }
   /** Đối thủ gần nhất khóa được: logic ở `combat.ts` (#702, E5b), hàm dưới chỉ chuyển tiếp. */
@@ -954,7 +972,10 @@ export class MapRoom extends Room<MapState> {
 
   tienCo(id: string) { return tienco.tienCo(this, id); }
 
-  killBeast(bid: string, by: string) { return kill.killBeast(this, bid, by); }
+  killBeast(bid: string, by: string) {
+    if (this.pathEnabled) this.pathMgr.onKillBeast(by);
+    return kill.killBeast(this, bid, by);
+  }
 
   rollCoreDrop(id: string, owner: string, years: number, x: number, y: number, sure = false, why?: string) { loot.rollCoreDrop(this, id, owner, years, x, y, sure, why); }
   rollBone(id: string, owner: string, species: number, years: number, tier: number, x: number, y: number, mult = 1, why?: string) { loot.rollBone(this, id, owner, species, years, tier, x, y, mult, why); }
@@ -1179,7 +1200,10 @@ export class MapRoom extends Room<MapState> {
 
   perfLog(t0: number, t1: number, t2: number, c0: number, ti: number) { return tick.perfLog(this, t0, t1, t2, c0, ti); }
 
-  tick(dt: number) { return tick.tick(this, dt); }
+  tick(dt: number) {
+    tick.tick(this, dt);
+    if (this.pathEnabled) this.pathMgr.tick(dt);
+  }
 
   /** Hồn thú di chuyển nhưng không bước vào vùng an toàn. */
   moveBeast(b: BeastState, dx: number, dy: number, hw: number) { return tick.moveBeast(this, b, dx, dy, hw); }

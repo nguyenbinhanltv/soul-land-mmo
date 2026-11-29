@@ -58,6 +58,11 @@ export class PlayerState extends Schema {
   @type("boolean") auto: boolean = false; // Auto 1 (mục 5.13): đang tự săn; ai cũng thấy chữ "Tự động" trên đầu
   @type("string") titleId: string = "";   // Danh Hiệu (mục 5.25): mã TITLE_DEFS đang đeo, "" = danh hiệu cấp mặc định (client suy từ `level`); công khai, danh sách đã mở chỉ gửi chính chủ (tin `title`)
   @type("uint8") tong: number = 0;       // #196 (mục 5.14): tông môn, chỉ số trong TONG_MON + 1 (0 = không); tên tông màu riêng dưới tên
+  // Kiến trúc v2 (Giai đoạn C): Con Đường Tu Luyện & Chính–Tà Opt-in (chỉ 4 byte công khai; tài nguyên chi tiết đi tin riêng `path`).
+  @type("uint8") path: number = 0;       // chỉ số trong CULTIVATION_PATHS (0 = hon_su)
+  @type("uint8") pathForm: number = 0;   // 0 thường, 1 Lĩnh Vực/Pháp Tướng, 2 Toàn Thân Đấu Khải, 3 Cơ Giáp, 4 Ma Hóa, 5 Long Thần Biến, 6 Ẩn Tà Khí
+  @type("uint8") pathTier: number = 0;   // bậc Đấu Khải (1–4), Cơ Giáp (0–3), Phong Ấn (1–18)
+  @type("uint8") pvpFlag: number = 0;    // 0 PvE hòa bình, 1 Hộ Đạo Sứ (Opt-in), 2 Tà Hồn Truy Nã
 }
 
 export class BeastState extends Schema {

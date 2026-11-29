@@ -15,12 +15,12 @@ Người chơi **sưu tầm võ hồn**, lập đội võ hồn, vào rừng să
 - **Đội hình quan trọng hơn một võ hồn mạnh:** phối 4 hệ (cường công, mẫn công, khống chế, phụ trợ), theo một lưu phái (thiêu đốt, cảm điện, chấn động…) và đổi võ hồn đúng lúc.
 - **Thế giới mở, nhiều người cùng thấy nhau** trên từng bản đồ; các bản đồ nối với nhau bằng cổng (mục 5.3).
 - **Thua không mất đồ:** không bao giờ mất võ hồn, hồn hoàn đã hấp thụ, hồn cốt hay hồn hạch đang gắn. (Trang bị hồn sư: ngoại lệ ở nấc cường hóa +13–15, chỉ khi chính người chơi chọn cố mà không dùng bùa, mục 5.15.)
-- **Không giao dịch giữa người chơi, không PvP ngoài rừng:** một người farm hộ cả nhóm sẽ làm hỏng vòng chơi chính; chơi cùng nhau qua tổ đội và Đại Đấu Hồn Trường (mục 5.9).
-- **Ưu tiên máy tính**, nhưng mọi giao diện mới phải dùng được bằng cả chuột lẫn chạm.
+- **Không giao dịch giữa người chơi; PvP ngoài rừng chỉ mở theo luật Chính–Tà Opt-in an toàn:** người chơi PvE không bật cờ Hộ Đạo Sứ luôn an toàn tuyệt đối ngoài rừng; chơi cùng nhau qua tổ đội (Vạn Đạo Cộng Hưởng), săn Lệnh Truy Nã tự nguyện và Đại Đấu Hồn Trường (mục 5.9, 5.26).
+- **Chỉ ưu tiên máy tính (Q40):** toàn bộ màn hình và giao diện mới thiết kế cho PC (chuột + bàn phím); hỗ trợ điện thoại/chạm bị hoãn ở giai đoạn này.
 
 ## 3. Mô hình chơi
-- **Người chơi là một hồn sư có nhân vật riêng.** Khi tạo tài khoản chọn giới tính, kiểu tóc, màu tóc, màu áo, tông da (mục 5.11). Hồn sư chỉ là hình ảnh đại diện: cấp, chỉ số và hồn hoàn đều thuộc về từng võ hồn.
-- **Võ hồn là đơn vị nuôi riêng, sưu tầm được.** Trên bản đồ, người khác thấy hồn sư cùng **võ hồn đang ra trận ở dạng phóng thích** (vũ khí, thú hồn phụ thể, hư ảnh, hào quang) và **các vòng hồn hoàn của võ hồn đó** dưới chân. Đổi võ hồn thì đổi lớp phụ thể và bộ vòng; thân hồn sư giữ nguyên.
+- **Đa nhân vật & 6 Con Đường Tu Luyện (v2, mục 5.26):** mỗi tài khoản tạo tối đa `MAX_CHAR_SLOTS` (3) ô nhân vật, chọn **Giới tính (Nam / Nữ)** và **1 trong 6 Con Đường Tu Luyện** (*Hồn Sư Truyền Thống v2, Hồn Đạo Sư, Đấu Khải Sư, Cơ Giáp Sư, Tà Hồn Sư, Thể Tu / Huyết Mạch*). Mỹ thuật nhân vật v2 chuyển sang bộ concept & animation độc quyền mới (`docs/art/nhan-vat-v2.md`, không dùng sprite open-source LPC cũ).
+- **Hồn Sư Truyền Thống v2:** 1 Nhân vật chính + 1 Võ Hồn chủ đạo (từ kho `VOHON`) + **Hồn Linh đồng hành (Lv.30+)** + **Song Sinh Võ Hồn (Lv.50+)** + **Võ Hồn Chân Thân (Pháp Tướng)**; giữ nguyên tương thích với các hệ thống đội hình (`TEAM_SIZE`), hồn hoàn, hồn cốt, hồn hạch đã có.
 - **Không vẽ nhân vật truyện:** chân dung và thẻ võ hồn vẽ chính võ hồn (mục 5.11); chủ nhân trong truyện chỉ là dữ liệu `owner` của `VOHON`, không dùng làm nhân vật trên bản đồ.
 - **Đội hình 4 võ hồn** (`TEAM_SIZE`). Trên bản đồ chỉ hiện võ hồn đang ra trận; đổi sang võ hồn khác trong đội ngay khi đang đánh.
 - **Mỗi võ hồn có 10 hồn hoàn** (`MAX_RINGS`), cấp 1–100 (`MAX_LEVEL`): bình cảnh ở cấp 10, 20, …, 100.

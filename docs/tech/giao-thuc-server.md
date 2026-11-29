@@ -2,7 +2,7 @@
 
 ## HTTP (`server/src/index.ts`)
 - `GET /health` (readiness), `GET /live` (liveness, luôn 200 khi tiến trình còn chạy).
-- `/api/config`, `/api/login` (tên + mật khẩu; tự tạo tài khoản khi tên chưa có), `/api/login/google`, `/api/login/google/create`, `/api/link/google`, `/api/me`, `/api/channel` (chọn kênh khi vào game), `/api/looks`, `/api/awaken`, `/api/logout` (đăng xuất: xóa đúng phiên của token đó ở server, luôn 200; #999).
+- `/api/config`, `/api/login` (tên + mật khẩu; tự tạo tài khoản khi tên chưa có), `/api/login/google`, `/api/login/google/create`, `/api/link/google`, `/api/me`, `/api/channel` (chọn kênh khi vào game), `/api/looks`, `/api/awaken`, `/api/chars`, `/api/chars/create`, `/api/chars/select`, `/api/chars/delete`, `/api/chars/repath` (Đa Nhân Vật v2: 3 ô/tài khoản, Giới tính Nam/Nữ, 6 Con Đường), `/api/logout` (đăng xuất: xóa đúng phiên của token đó ở server, luôn 200; #999).
 - Client không gọi được `create` của matchmaker: phòng bản đồ mới chỉ mở qua `joinOrCreate` khi mọi kênh đầy, sân đấu chỉ do server mở.
 
 ## Message từ client
@@ -50,6 +50,7 @@ Mọi tin đăng ký trong `MapRoom.onCreate` (`onMessage` / `onLimitedMsg(nhóm
 | `travel`, `wp`, `channels`, `channel` | đi cổng, điểm dịch chuyển (`op`), xin / đổi kênh | social | `travel.ts`, `join.ts` |
 | `quest`, `tong`, `arena` | nhiệm vụ / khảo hạch, tông môn, Đại Đấu Hồn Trường (xem / hàng chờ / `unwatch`) | social | `quest.ts`, `tong.ts`, `arena.ts` |
 | `party`, `rally`, `chat`, `friend` | tổ đội, dấu Tập trung, chat, bạn bè | social / - | `social.ts`, `rallyAction` |
+| `path` | Con Đường Tu Luyện v2 (`get`, `act {slot:1..3}`, `ult`, `pvp {on}` bật/tắt cờ Hộ Đạo Sứ Opt-in tại vùng an toàn hồi 60s, `upgrade` đột phá bậc, `setArmorTitle {title}`, `setMechaFrame {frame}`) | social | `paths/index.ts` `PathManager` |
 | `gm`, `test` | lệnh `/gm`, hook kiểm thử | - | `gm.ts` |
 
 ## Danh mục tin server → client (chuỗi cố định)
@@ -89,6 +90,7 @@ Client nghe ở `GameScene.ts` (`room.onMessage`, buffer lúc vào ở `roomBuff
 | `arena`, `arenaTop` | phòng / riêng | trận (`k`: `ready`, `fight`, kết quả `end` kèm `reason` + `why` tiếng Việt, hàng chờ; thao tác bị từ chối trong sân báo lý do bằng tin `log`, đánh thường / tin bị chặn (`BLOCKED`) chỉ báo lại sau `DENY_GAP_MS` cho mỗi loại thao tác của từng người); bảng xếp hạng | `arena.ts`, `ArenaRoom.ts` |
 | `channels`, `travel`, `portal`, `wp`, `world`, `recall` | riêng | danh sách kênh; lệnh đổi phòng; cổng đang đứng gần; điểm dịch chuyển; bản đồ thế giới; đếm ngược Hồi thành | `join.ts`, `travel.ts`, `MapRoom.ts` |
 | `vit` | riêng | kinh nghiệm, hồn lực, hồi chiêu của chính chủ (#949): gửi khi đổi, hồn lực hồi dần gộp theo `SYNC_VIEW.vitGap` giây, hồi chiêu client tự đếm lùi (xem `dong-bo-state.md`) | `vitals.ts` |
+| `path` | riêng | trạng thái & tài nguyên riêng của Con Đường Tu Luyện v2 (`path`, `gender`, `res`, `ultT`, `ultCd`, `actCd`, `pvpFlag`, `pvpToggleCd`, trạng thái Hồn Linh / Nhiệt / Hull / Oán Niệm / Phong Ấn) | `paths/index.ts` |
 | `mini`, `fog`, `fogd` | riêng | radar mỗi `SYNC_VIEW.mini` giây; bitset sương mù; ô mới khám phá | `MapRoom.ts` |
 | `test` | riêng | trả lời hook kiểm thử (chỉ khi `GAME_TEST=1`) | `gm.ts`, `ArenaRoom.ts` |
 
