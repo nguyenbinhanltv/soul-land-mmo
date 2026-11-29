@@ -8,6 +8,7 @@ import {
   MAIL, itemDef, equipTemplate, beastIndex, BONE_ITEM, CORE_ITEM, EQUIP_ITEM, RING_ITEM, BAG_MAX_SLOTS, vohonIndex,
 } from "../../shared/data.ts";
 import { PRESETS, isPresetId, MAX_HON_TE, type PresetId } from "./testPreset.ts";
+import { CULTIVATION_PATHS, type CultivationPathId } from "../../shared/sandboxPaths.ts";
 
 /** Tài khoản admin (`accounts.id`) đọc từ ADMIN_ACCOUNTS; mục không phải số nguyên dương thì bỏ qua. */
 export function parseAdmins(raw: string | undefined): Set<number> {
@@ -48,13 +49,14 @@ export type GmCmd =
   | { op: "mail"; code: string; qty: number }
   | { op: "tp"; mapId: string }
   | { op: "fog"; mode: "open" | "reset" }
+  | { op: "path"; path: CultivationPathId }
   | { op: "preset"; preset: PresetId };
 
 /** Trợ giúp: cú pháp từng lệnh (gõ `/gm` không kèm gì để xem). */
 export const GM_HELP = [
   "/gm level <cấp>", "/gm give <mã vật phẩm> [số lượng]", "/gm ring <số năm> [số lượng]", "/gm bone <mã loài> <vị trí> [số năm] [cường hóa]",
   "/gm core <mã bộ> <sao> [nâng cấp]", "/gm gear <mã mẫu> [cấp vật phẩm] [cường hóa]", "/gm vohon <mã võ hồn> [cấp] [số hồn hoàn]", "/gm coin <đồng>", "/gm mail <mã vật phẩm> [số lượng]",
-  "/gm tp <mã bản đồ>", "/gm fog [open|reset]", `/gm preset ${PRESETS.join("|")}`,
+  "/gm tp <mã bản đồ>", "/gm fog [open|reset]", `/gm path ${CULTIVATION_PATHS.map((p) => p.id).join("|")}`, `/gm preset ${PRESETS.join("|")}`,
 ];
 
 const num = (s: string | undefined, lo: number, hi: number, def: number | null, what: string): number | { error: string } => {
@@ -118,6 +120,11 @@ export function parseGm(text: unknown): GmCmd | { error: string } {
     return { op, mapId };
   }
   if (op === "fog") { const mode = a[0] ?? "open"; return mode === "open" || mode === "reset" ? { op, mode } : { error: "Sương mù: /gm fog open (mở cả bản đồ) hoặc /gm fog reset (xoá về trống)." }; }
+  if (op === "path") {
+    const pid = a[0] ?? "";
+    if (!CULTIVATION_PATHS.some((x) => x.id === pid)) return { error: `Con đường: ${CULTIVATION_PATHS.map((x) => x.id).join(", ")}.` };
+    return { op, path: pid as CultivationPathId };
+  }
   if (op === "preset") return isPresetId(a[0]) ? { op, preset: a[0] } : { error: `Mức dựng sẵn: ${PRESETS.join(", ")}.` };
   return { error: `Lệnh lạ. Có: ${GM_HELP.join(" | ")}` };
 }

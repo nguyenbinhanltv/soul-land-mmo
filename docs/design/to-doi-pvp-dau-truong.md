@@ -171,7 +171,7 @@ Tối đa `BLOCK_MAX` người (bảng "Bạn bè" hoặc menu hồn sư).
 - Không lưu lịch sử chat, không giao dịch. Để sau: báo bạn bè vừa online, ghi chú tên bạn.
 
 ## PvP ngoài rừng
-Không có. Phòng bản đồ luôn trả "không có đối thủ" (`MapRoom.foesOf`); chỉ phòng Đại Đấu Hồn Trường bật PvP.
+Mặc định **tắt hoàn toàn cho người chơi PvE** (`pvpFlag = 0`, không bao giờ bị gank). Từ kiến trúc v2 (mục 5.26), `MapRoom.foesOf` chỉ mở giao chiến **Chính–Tà Opt-in an toàn** giữa người chơi Chính Đạo chủ động bật cờ **Hộ Đạo Sứ** (`pvpFlag = 1`, chỉ bật/tắt tại Thành hoặc vùng an toàn, hồi 60s) và **Tà Hồn Sư đang bị Truy Nã** (`pvpFlag = 2`), ngoài vùng an toàn và khác tổ đội; thua vẫn **không mất trang bị** (Q02). Tổ đội đa con đường nhận thêm buff sát thương **Vạn Đạo Cộng Hưởng** (`partySynergyBonus`, tối đa +20%).
 
 ## Lịch sử / issue liên quan
 - Dung hợp kỹ: #192 (luật), #193 (giao diện), #194 (cặp U Minh Bạch Hổ); dung hợp kỹ vẫn cấm ở sân kể cả 2v2, xem lại khi #113 (2v2) chạy ổn.

@@ -23,6 +23,7 @@ import { cacheControlFor } from "./staticCache.ts";
 import { loadMap } from "./map.ts";
 import { startSchedule } from "./schedule.ts";
 import { MAPS, MSG_MAX_PAYLOAD, parseLooks } from "../../shared/data.ts";
+import { MAX_CHAR_SLOTS, REPATH_MAX_LEVEL, isGenderId, isPathId } from "../../shared/v2.ts";
 import { gamePresence, presenceBackend, isRedisFailure, guardClient } from "./presence.ts";
 import { configurePresence as configurePartyPresence } from "./party.ts";
 
@@ -238,6 +239,84 @@ app.post("/api/awaken", route(async (req, res) => {
   const r = await awakenAccount(acc.accountId, acc.name, req.body?.vohon);
   if ("error" in r) { res.status(r.status).json({ error: r.error }); return; }
   res.json(r);
+}));
+
+// ---------- Đa Nhân Vật v2: tối đa 3 ô / tài khoản, Giới tính Nam/Nữ, 6 Con Đường Tu Luyện ----------
+app.post("/api/chars", route(async (req, res) => {
+  if (!apiGate(req, res)) return;
+  const acc = await store.accountFromToken(req.body?.token);
+  if (!acc) { res.status(401).json({ error: "Phiên đăng nhập hết hạn." }); return; }
+  const data = await store.listPlayerChars(acc.accountId);
+  res.json({ ...data, maxSlots: MAX_CHAR_SLOTS });
+}));
+
+app.post("/api/chars/create", route(async (req, res) => {
+  if (!apiGate(req, res)) return;
+  const acc = await store.accountFromToken(req.body?.token);
+  if (!acc) { res.status(401).json({ error: "Phiên đăng nhập hết hạn." }); return; }
+  const name = cleanName(String(req.body?.name ?? ""));
+  if (!NAME_RE.test(name)) { res.status(400).json({ error: NAME_ERR }); return; }
+  if (isReservedName(name)) { res.status(400).json({ error: RESERVED_ERR }); return; }
+  const gender = req.body?.gender;
+  const pathId = req.body?.path;
+  if (!isGenderId(gender)) { res.status(400).json({ error: "Giới tính không hợp lệ (chỉ nhận male hoặc female)." }); return; }
+  if (!isPathId(pathId)) { res.status(400).json({ error: "Con đường tu luyện không hợp lệ." }); return; }
+  const slot = typeof req.body?.slot === "number" && Number.isInteger(req.body.slot) ? req.body.slot : undefined;
+  const vohon = typeof req.body?.vohon === "string" ? req.body.vohon : undefined;
+  const r = await store.createPlayerChar(acc.accountId, { slot, name, gender, path: pathId, vohon });
+  if ("error" in r) {
+    const msg = r.error === "slots_full" ? `Mỗi tài khoản chỉ tạo tối đa ${MAX_CHAR_SLOTS} nhân vật.`
+      : r.error === "slot_taken" ? "Ô nhân vật này đã có người."
+      : "Tên nhân vật này đã có người sử dụng.";
+    res.status(409).json({ error: msg });
+    return;
+  }
+  const list = await store.listPlayerChars(acc.accountId);
+  res.json({ char: r.char, ...list, maxSlots: MAX_CHAR_SLOTS });
+}));
+
+app.post("/api/chars/select", route(async (req, res) => {
+  if (!apiGate(req, res)) return;
+  const acc = await store.accountFromToken(req.body?.token);
+  if (!acc) { res.status(401).json({ error: "Phiên đăng nhập hết hạn." }); return; }
+  const charId = Number(req.body?.charId);
+  if (!Number.isInteger(charId) || charId <= 0) { res.status(400).json({ error: "Mã nhân vật không hợp lệ." }); return; }
+  const ch = await store.selectPlayerChar(acc.accountId, charId);
+  if (!ch) { res.status(404).json({ error: "Không tìm thấy nhân vật trong tài khoản của bạn." }); return; }
+  res.json({ char: ch, activeCharId: ch.id });
+}));
+
+app.post("/api/chars/delete", route(async (req, res) => {
+  if (!apiGate(req, res)) return;
+  const acc = await store.accountFromToken(req.body?.token);
+  if (!acc) { res.status(401).json({ error: "Phiên đăng nhập hết hạn." }); return; }
+  const charId = Number(req.body?.charId);
+  if (!Number.isInteger(charId) || charId <= 0) { res.status(400).json({ error: "Mã nhân vật không hợp lệ." }); return; }
+  const ok = await store.deletePlayerChar(acc.accountId, charId);
+  if (!ok) { res.status(404).json({ error: "Không tìm thấy nhân vật để xóa." }); return; }
+  const list = await store.listPlayerChars(acc.accountId);
+  res.json({ ok: true, ...list, maxSlots: MAX_CHAR_SLOTS });
+}));
+
+app.post("/api/chars/repath", route(async (req, res) => {
+  if (!apiGate(req, res)) return;
+  const acc = await store.accountFromToken(req.body?.token);
+  if (!acc) { res.status(401).json({ error: "Phiên đăng nhập hết hạn." }); return; }
+  const charId = Number(req.body?.charId);
+  const newPath = req.body?.path;
+  if (!Number.isInteger(charId) || charId <= 0 || !isPathId(newPath)) {
+    res.status(400).json({ error: "Mã nhân vật hoặc con đường đích không hợp lệ." }); return;
+  }
+  const r = await store.repathPlayerChar(acc.accountId, charId, newPath);
+  if ("error" in r) {
+    const msg = r.error === "not_found" ? "Không tìm thấy nhân vật."
+      : r.error === "same" ? "Nhân vật đang đi con đường này rồi."
+      : r.error === "used" ? "Nhân vật đã sử dụng lượt Trùng Tu Chuyển Đạo duy nhất."
+      : `Chỉ được Trùng Tu Chuyển Đạo miễn phí khi cấp ≤ ${REPATH_MAX_LEVEL}.`;
+    res.status(409).json({ error: msg });
+    return;
+  }
+  res.json({ char: r.char });
 }));
 
 // Lỗi trước khi vào route (JSON hỏng, body quá lớn): trả JSON ngắn thay vì trang lỗi mặc định của Express (có stack khi không đặt

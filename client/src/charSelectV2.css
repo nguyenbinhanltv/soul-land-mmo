@@ -1,0 +1,249 @@
+/* Màn Chọn 3 Ô Nhân Vật & Điện Khởi Đạo V2 — mọi class mang tiền tố `.v2c-*` tách biệt hoàn toàn với `ui2*.css`. */
+.v2c-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.v2c-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid rgba(90, 62, 36, 0.28);
+  padding-bottom: 8px;
+}
+
+.v2c-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.v2c-slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .v2c-slots {
+    grid-template-columns: 1fr;
+  }
+}
+
+.v2c-slot {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(90, 62, 36, 0.32);
+  background: rgba(255, 250, 238, 0.72);
+  min-height: 158px;
+}
+
+.v2c-slot.active {
+  border-color: #9e4b1c;
+  box-shadow: 0 0 0 2px rgba(158, 75, 28, 0.25);
+  background: rgba(255, 248, 228, 0.94);
+}
+
+.v2c-slot.empty {
+  border-style: dashed;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: rgba(245, 238, 222, 0.45);
+}
+
+.v2c-slot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.v2c-char-name {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 2px 0;
+}
+
+.v2c-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  background: #2b4c7e;
+}
+
+.v2c-meta {
+  font-size: 12px;
+  opacity: 0.85;
+  line-height: 1.4;
+}
+
+.v2c-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.v2c-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.v2c-gender-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.v2c-choice {
+  appearance: none;
+  border: 1.5px solid rgba(90, 62, 36, 0.35);
+  border-radius: 7px;
+  padding: 8px 10px;
+  background: rgba(255, 250, 238, 0.78);
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.v2c-choice.on {
+  border-color: #8f3518;
+  background: rgba(255, 241, 206, 0.96);
+  box-shadow: 0 0 0 2px rgba(143, 53, 24, 0.22);
+}
+
+.v2c-paths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .v2c-paths {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.v2c-path-card {
+  appearance: none;
+  border: 1.5px solid rgba(90, 62, 36, 0.3);
+  border-radius: 7px;
+  padding: 7px 9px;
+  background: rgba(255, 250, 238, 0.76);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.v2c-path-card.on {
+  background: rgba(255, 242, 212, 0.96);
+  border-color: #8f3518;
+  box-shadow: 0 0 0 2px rgba(143, 53, 24, 0.22);
+}
+
+.v2c-detail {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(24, 28, 38, 0.92);
+  color: #edf3fb;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v2c-radar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  font-size: 11px;
+}
+
+.v2c-radar-bar {
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.v2c-radar-bar i {
+  display: block;
+  height: 100%;
+}
+
+.v2c-warn {
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 92, 118, 0.65);
+  background: rgba(150, 22, 44, 0.32);
+  color: #ffd5dc;
+  font-size: 12px;
+}
+
+.v2c-err {
+  color: #b42318;
+  font-weight: 600;
+  font-size: 12.5px;
+  min-height: 18px;
+}
+
+.v2c-slot-hero {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.v2c-showcase {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.v2c-showcase-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v2c-sprite {
+  flex: 0 0 auto;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  image-rendering: pixelated;
+  border-radius: 8px;
+  border: 1px solid rgba(90, 62, 36, 0.25);
+  background-color: rgba(16, 20, 34, 0.78);
+}
+
+.v2c-sprite.sm {
+  width: 72px;
+  height: 72px;
+  background-size: 288px 360px;
+}
+
+.v2c-sprite.lg {
+  width: 128px;
+  height: 128px;
+  background-size: 512px 640px;
+}

@@ -75,6 +75,7 @@ Code và tài liệu trích dẫn theo số mục ("mục 5.3", "mục 6 "Nhiề
 | 5.23 | Thành Tựu: danh mục từ hệ thống có sẵn (thiết kế, #1317) | [docs/design/thanh-tuu.md](docs/design/thanh-tuu.md) | 5 | Thành Tựu |
 | 5.24 | Thư hệ thống: nguồn thư, đính kèm, hạn (thiết kế, #1336) | [docs/design/thu.md](docs/design/thu.md) | 5 | Thư hệ thống |
 | 5.25 | Danh Hiệu: bảng treo rực rỡ, nguồn mở khoá, lộ trình (thiết kế, #1766) | [docs/design/danh-hieu.md](docs/design/danh-hieu.md) | 5 | Danh Hiệu |
+| 5.26 | Con đường tu luyện và Đa nhân vật v2 (6 Đạo, 3 ô, Chính–Tà Opt-in) | [docs/design/con-duong-tu-luyen.md](docs/design/con-duong-tu-luyen.md) | 7 | Đa nhân vật; 6 Con Đường Tu Luyện Bất Đối Xứng; Tổ đội Vạn Đạo Cộng Hưởng |
 | 6 | Kiến trúc (bắt buộc giữ) | (file này) | – | Kiến trúc; Server quyết định mọi thứ; HTTP; Lưu của mỗi người chơi chạy nối tiếp |
 | 6 | Kiến trúc (bắt buộc giữ) | [docs/tech/giao-thuc-server.md](docs/tech/giao-thuc-server.md) | 5 | Message từ client; Bảo mật; Đăng nhập Google |
 | 6 | Kiến trúc (bắt buộc giữ) | [docs/tech/dong-bo-state.md](docs/tech/dong-bo-state.md) | 5 | Đồng bộ xuống client |

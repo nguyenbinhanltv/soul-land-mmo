@@ -1726,6 +1726,26 @@ export class GameScene extends Phaser.Scene {
     this.room.onMessage("dex", (m: DexMsg) => onDex(m)); // Sổ Tay Hồn Thú (#1720): loài đã gặp / đã hạ, do server ghi
     this.room.onMessage("achv", (m: AchvMsg) => { if (onAchv(m)) this.audio.playUi("reward"); }); // Thành Tựu (#1317): server gửi lúc vào phòng, sau get / claim và khi bộ đếm làm số "nhận được" đổi
     this.room.onMessage("title", (m: TitleMsg) => { const b = onTitle(m); if (b) { toast("info", b.title, b.sub); } }); // Danh Hiệu (#1769, #1788): tin riêng danh sách đã mở / mã mới mở → màn Danh Hiệu + banner mừng + chấm đỏ Hub
+    // Con Đường Tu Luyện v2 & Cờ Hộ Đạo Sứ Opt-in (nạp động để nhẹ bundle; tự ẩn khi ở Phòng Tập Dev vì đã có SandboxPathBar)
+    if (!new URLSearchParams(location.search).has("sandbox")) {
+      let pathHud: { update: (msg: Record<string, unknown>) => void; destroy: () => void } | null = null;
+      let pathLoading = false;
+      let pathPending: Record<string, unknown> | null = null;
+      const cleanupPathHud = () => { pathHud?.destroy(); pathHud = null; pathPending = null; };
+      this.events.once("shutdown", cleanupPathHud);
+      this.events.once("destroy", cleanupPathHud);
+      this.room.onMessage("path", (m: Record<string, unknown>) => {
+        if (pathHud) { pathHud.update(m); return; }
+        pathPending = m;
+        if (pathLoading) return;
+        pathLoading = true;
+        void import("../pathHudV2.ts").then(({ PathHudV2 }) => {
+          if (!this.scene.isActive()) return;
+          pathHud = new PathHudV2(this.room, this);
+          if (pathPending) pathHud.update(pathPending);
+        }).catch(() => { pathLoading = false; });
+      });
+    }
     this.room.onMessage("welfare", (m: WelfareMsg) => { if (onWelfare(m)) this.audio.playUi("reward"); }); // Phúc Lợi / Sổ Điểm Danh (#1207): server gửi lúc vào phòng và lúc qua 00:00
     // Tổ đội người chơi (7.1): khung tổ đội và lời mời, chỉ gửi riêng cho mình.
     this.room.onMessage("rally", (m: unknown) => { addRally(m); }); // dấu "Tập trung ở đây" của đồng đội (R6)

@@ -98,6 +98,7 @@ import { autoBossTest, autoBossPerf } from "./bot/autoBoss.mjs";
 import { channelTest, testAccTest } from "./bot/channel.mjs";
 import { looks2Test } from "./bot/looks2.mjs";
 import { looks3Test } from "./bot/looks3.mjs";
+import { v2Test } from "./bot/v2.mjs";
 import { sellTest } from "./bot/sell.mjs";
 import { gmTest } from "./bot/gm.mjs";
 import { shardBuyTest } from "./bot/shardBuy.mjs";
@@ -249,6 +250,7 @@ function finish(){
 // Liên kích Hạo Thiên 4 món (#249, comboTest; BOT_ONLY=combo, không chạy trong bot đầy đủ): lặp bài "liên kích ở đòn thứ 3" của
 // nhóm 1 nhiều lượt trên một bot riêng để thử chập chờn.
 if(process.env.BOT_ONLY==="equipbest"){ await equipBestTest(); process.exit(failCount()?1:0); }
+if(process.env.BOT_ONLY==="v2"){ await v2Test(); console.log(failCount()?`✗ ${failCount()} kiểm tra thất bại`:"✓ Mọi kiểm tra đều qua"); process.exit(failCount()?1:0); }
 if(process.env.BOT_ONLY==="bicanh"){ await bicanhTest(); console.log(failCount()?`✗ ${failCount()} kiểm tra thất bại`:"✓ Mọi kiểm tra đều qua"); process.exit(failCount()?1:0); }
 if(process.env.BOT_ONLY==="mail"){ await mailTest(); console.log(failCount()?`✗ ${failCount()} kiểm tra thất bại`:"✓ Mọi kiểm tra đều qua"); process.exit(failCount()?1:0); }
 if(process.env.BOT_ONLY==="dex"){ await dexTest(); console.log(failCount()?`✗ ${failCount()} kiểm tra thất bại`:"✓ Mọi kiểm tra đều qua"); process.exit(failCount()?1:0); }

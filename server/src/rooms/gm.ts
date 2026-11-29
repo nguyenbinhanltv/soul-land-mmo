@@ -818,6 +818,10 @@ export async function gmRun(room: MapRoom, id: string, d: PData, cmd: GmCmd): Pr
       room.beginTravel(id, { name: "gm", to: cmd.mapId, arrive: "", ax: 0, ay: 0, level: null, boat: false, x: 0, y: 0, w: 0, h: 0 });
       return `Dịch chuyển tới ${MAPS[cmd.mapId].name}.`;
     }
+    case "path": {
+      const changed = room.pathMgr.gmSetPath(id, cmd.path);
+      return changed ? `Đã chuyển Con Đường Tu Luyện sang ${cmd.path}.` : "Không đổi được Con Đường ở phòng này.";
+    }
     case "preset": {
       // Ghi đè DB bằng mức dựng sẵn rồi ngắt client: từ lúc bắt đầu phiên bị khoá (freeze: mọi handler bỏ qua người đang travelling,
       // lưu định kỳ bỏ qua) và mọi lần ghi xếp thêm bị bỏ (gmReset, ở chain), nên không đè lại mức vừa áp bằng túi cũ trong RAM.

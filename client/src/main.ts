@@ -263,10 +263,20 @@ function welcomeScreen(c: Character) {
   overlayScreen("welcome"); card.classList.remove("wide");
   card.innerHTML = `<div class="vh bigcard"></div>
     <div class="vh"><h2>${esc(c.name)}</h2><div class="k">${v.name} ra trận – cấp ${c.level}, ${c.rings.length} hồn hoàn</div>
-    <div class="t"><small>Trong game, nhấn V hoặc nút “Đội hình” để xếp đội 4 võ hồn; nhấn 1–4 để đổi võ hồn ngay khi đang đánh.</small></div></div>
-    <div class="btns"><button class="btn primary" id="go">Vào ${esc(MAPS[mapId]?.name ?? "game")}</button><button class="btn" id="out">Đổi tài khoản</button></div>`;
+    <div class="t"><small>Đấu La v2: Hỗ trợ 3 ô nhân vật, chọn Giới tính Nam/Nữ và 6 Con Đường Tu Luyện tại Điện Nhân Vật.</small></div></div>
+    <div class="btns"><button class="btn primary" id="go">Vào ${esc(MAPS[mapId]?.name ?? "game")}</button><button class="btn" id="chars-v2">Nhân vật (3 ô) · 6 Đạo</button><button class="btn" id="out">Đổi tài khoản</button></div>`;
   card.querySelector(".bigcard")!.appendChild(vohonCard(v, { level: c.level, stars: c.stars, rings: c.rings }));
   document.getElementById("go")!.onclick = () => join();
+  document.getElementById("chars-v2")!.onclick = () => {
+    void import("./charSelectV2.ts").then(({ openCharSelectV2 }) =>
+      openCharSelectV2({
+        card,
+        token,
+        onEnterGame: () => join(),
+        onBack: () => welcomeScreen(c),
+      }),
+    );
+  };
   document.getElementById("out")!.onclick = () => { logout(); };
   document.getElementById("go")!.focus();
 }
