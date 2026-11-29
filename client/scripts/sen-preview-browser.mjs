@@ -6,7 +6,7 @@ import { createServer } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { senPreview } from "../../tools/assets/sen-preview.mjs";
+import { senPreview } from "../../tools/assets/map/sen-preview.mjs";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const official=process.env.SEN_OFFICIAL === "1";
 assert.ok(process.env.SEN_OUTPUT,"Cần SEN_OUTPUT trỏ thư mục ngoài repo");
@@ -45,7 +45,7 @@ try {
   await page.route("**/src/isoMap.ts*",async route=>{const response=await route.fetch();const body=(await response.text()).replace("const n = moving ? Math.floor(this.scene.time.now / clip.ms) % clip.frames.length : 0",'const n = moving && (clip.frames.length !== 32 || window.__senMode === "clip") ? clip.frames.length === 32 && window.__senPhase !== undefined ? window.__senPhase : Math.floor(this.scene.time.now / clip.ms) % clip.frames.length : 0');assert.ok(body.includes("window.__senMode"));await route.fulfill({response,body});});
   await page.route("**/src/lighting.ts*",async route=>{const response=await route.fetch();let body=await response.text();body+='\nimport {fxPrefs as senPrefs,fxLevel as senLevel} from "/src/combatFx.ts";GLOW_PROPS.sen_phat_sang={col:"#caa46a",r:28,i:0.22,h:14};';body=body.replace("d.i * fl * k",'d.i * fl * k * (g.kind !== "sen_phat_sang" ? 1 : window.__senMode !== "light" ? 0 : senPrefs.reduce || senLevel() === "low" ? 1 : 0.85 + 0.15 * Math.cos(time * Math.PI * 2 / 3200))');assert.ok(body.includes("window.__senMode"));await route.fulfill({response,body});});
   // Normal map cùng hình dáng cho cả 32 pha, tránh thay đổi cảm giác khối khi đổi độ sáng.
-  const { Img,readPng,encodePng }=await import("../../tools/assets/lib.mjs");
+  const { Img,readPng,encodePng }=await import("../../tools/assets/shared/lib.mjs");
   const normal=readPng(path.join(root,"shared/assets/sprites/iso/props/sen_phat_sang_n.png"));
   const strip=new Img(1024,32);for(let n=0;n<32;n++)strip.blit(normal,0,0,32,32,n*32,0);
   writeFileSync(path.join(candidate,"sen_phat_sang_clip_n.png"),encodePng(strip));

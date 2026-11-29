@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readPng } from "../../tools/assets/lib.mjs";
+import { readPng } from "../../tools/assets/shared/lib.mjs";
 
 const mod = await import("../src/contextCursor.ts").catch((e) => {
   if (e.code === "ERR_MODULE_NOT_FOUND") return {};

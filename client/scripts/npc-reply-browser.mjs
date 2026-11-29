@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { readPng, decodePng } from "../../tools/assets/lib.mjs";
+import { readPng, decodePng } from "../../tools/assets/shared/lib.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const out = resolve(process.env.NPC_REPLY_OUTPUT ?? await mkdtemp(resolve(tmpdir(), "npc-reply-")));

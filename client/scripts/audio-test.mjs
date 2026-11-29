@@ -284,7 +284,7 @@ noListenerAudio.dispose();
     // mọi nhóm của manifest thật có khóa trim đúng (trừ nhóm đã sát mục tiêu: 0 dB), mọi khóa trim đều trỏ tới nhóm có thật, trong khoảng ±9 dB
     const keys = new Set(real.clips.map((c) => groupTrimKey(c.group)));
     for (const k of Object.keys(GROUP_TRIM_DB)) { assert.ok(keys.has(k), `khóa trim thừa: ${k}`); assert.ok(Math.abs(GROUP_TRIM_DB[k]) <= 9, `trim ${k} quá ±9 dB`); }
-    for (const k of keys) assert.ok(k in GROUP_TRIM_DB || ["ring-absorb", "ui-equip"].includes(k), `nhóm ${k} chưa được cân (chạy tools/audio/measure-sfx.mjs)`);
+    for (const k of keys) assert.ok(k in GROUP_TRIM_DB || ["ring-absorb", "ui-equip"].includes(k), `nhóm ${k} chưa được cân (chạy tools/sfx/measure-sfx.mjs)`);
     for (const c of real.clips) assert.notEqual(voiceClassOf(c.group), "synth", `nhóm ${c.group} chưa có loại tiếng`);
     assert.equal(voiceClassOf("skill-t3-ult-hoa-long-start"), "t3");
     assert.equal(voiceClassOf("skill-ice-fly"), "skill");
