@@ -175,10 +175,12 @@ export function nearestTown(from: string): { mapId: string; x: number; y: number
 /** Bản đồ đã nạp, dùng chung cho mọi kênh (phòng) của cùng `mapId`. */
 const cache = new Map<string, GameMap>(); // map-co-dinh: khóa theo mapId (số bản đồ cố định)
 
-/** Nạp bản đồ theo `mapId` (phải có trong MAPS). Lỗi thì ném ra để phòng không mở được. */
+/** Nạp bản đồ theo `mapId` (phải có trong MAPS, trừ Phòng Tập Dev khi bật DEV_SANDBOX=1). Lỗi thì ném ra để phòng không mở được. */
 export function loadMap(mapId: string): GameMap {
   const hit = cache.get(mapId); if (hit) return hit;
-  if (!Object.hasOwn(MAPS, mapId)) throw new Error(`Bản đồ không tồn tại: ${mapId}`);
+  const isSandbox = mapId === "phong_tap_dev" && process.env.DEV_SANDBOX === "1";
+  if (!Object.hasOwn(MAPS, mapId) && !isSandbox) throw new Error(`Bản đồ không tồn tại: ${mapId}`);
+  const def = isSandbox ? { kind: "hunt" as MapKind, king: undefined as string | undefined, world: undefined as string[] | undefined } : MAPS[mapId];
   const raw = JSON.parse(readFileSync(new URL(`../../shared/assets/${mapFile(mapId)}.json`, import.meta.url), "utf8"));
   // Lưới ô chặn đọc bằng hàm dùng chung với client (shared/move.ts): client dự đoán chuyển động trên đúng lưới này.
   const grid = solidGrid(raw), { MW, MH, solid } = grid;
@@ -215,19 +217,19 @@ export function loadMap(mapId: string): GameMap {
   }
 
   const elites = parseElites(mapId, eliteObjs, zones), lair = parseLair(mapId, bossObjs, zones), npcs = parseNpcs(mapId, npcObjs);
-  const camp = campMerchantSpot(raw, mapId); // #111: thương nhân lưu động ở trại cổng bản đồ săn
+  const camp = isSandbox ? null : campMerchantSpot(raw, mapId); // #111: thương nhân lưu động ở trại cổng bản đồ săn
   const hd = hoaDanSpot(raw, mapId, grid), hoaDan = hd && lair && inRect(lair, hd.x, hd.y) ? { x: hd.x, y: hd.y } : null; // #163: Hỏa Đàn
-  if (!hoaDan && BOSSES[bossIndex(MAPS[mapId].king ?? "")]?.phase2?.cold) console.warn(`[map ${mapId}] Không có chỗ đặt Hỏa Đàn trong hang thú vương (#163).`);
+  if (!hoaDan && BOSSES[bossIndex(def.king ?? "")]?.phase2?.cold) console.warn(`[map ${mapId}] Không có chỗ đặt Hỏa Đàn trong hang thú vương (#163).`);
   if (camp && !npcs.some((n) => n.id === camp.id)) npcs.push(camp);
-  else if (!camp && MAPS[mapId].kind === "hunt" && !safe.some((r) => inRect(r, spawn.x + spawn.w / 2, spawn.y + spawn.h / 2)))
+  else if (!camp && !isSandbox && def.kind === "hunt" && !safe.some((r) => inRect(r, spawn.x + spawn.w / 2, spawn.y + spawn.h / 2)))
     console.warn(`[map ${mapId}] Không có chỗ đứng cho thương nhân lưu động trong trại cổng "spawn" (#111).`);
 
   const isSolidTile = (tx: number, ty: number) => gridSolid(grid, tx, ty);
   const hits = (x: number, y: number, hw: number, hh: number) => gridHits(grid, x, y, hw, hh);
   const waypoints = parseWaypoints(mapId, wpObjs, portals, (x, y) => x > 0 && y > 0 && x < MW * TILE && y < MH * TILE && !hits(x, y, 5, 4));
-  const kind = MAPS[mapId].kind;
+  const kind = def.kind;
   // #118: boss thế giới có Du Thủy thì cần điểm `lake` (giữa hồ); thiếu thì boss lặn tại chỗ.
-  if (!lake && (MAPS[mapId].world ?? []).some((id) => BOSSES[bossIndex(id)]?.world?.dive))
+  if (!lake && (def.world ?? []).some((id) => BOSSES[bossIndex(id)]?.world?.dive))
     console.warn(`[map ${mapId}] Thiếu object \`lake\` (giữa hồ): Du Thủy của boss thế giới sẽ lặn tại chỗ.`);
   const map: GameMap = {
     mapId, MW, MH, solid, kind, zones, spawn, safe, portals, elites, lair, lake, npcs, waypoints, isSolidTile, hits, hoaDan,
@@ -297,7 +299,7 @@ function parseElites(mapId: string, objs: any[], zones: Zone[]): EliteSpot[] {
   for (const o of objs) {
     const id = String(propOf(o, "boss") ?? ""), boss = bossIndex(id), r = rectOf(o), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
     const bad = (why: string) => console.warn(`[map ${mapId}] Bỏ tinh anh "${o.name ?? id}": ${why}`);
-    if (MAPS[mapId].kind === "town") { bad("bản đồ thành không có hồn thú"); continue; }
+    if (MAPS[mapId]?.kind === "town") { bad("bản đồ thành không có hồn thú"); continue; }
     if (boss < 0 || BOSSES[boss].rank !== 1) { bad(`mã không phải tinh anh trong BOSSES: ${id}`); continue; }
     const zone = zones.findIndex((z) => cx >= z.x0 && cx < z.x1 && cy >= z.y0 && cy < z.y1);
     if (zone < 0) { bad("không nằm trong vùng nào"); continue; }
@@ -316,7 +318,7 @@ function parseElites(mapId: string, objs: any[], zones: Zone[]): EliteSpot[] {
  */
 function parseLair(mapId: string, objs: any[], zones: Zone[]): BossSpot | null {
   let out: BossSpot | null = null;
-  const king = MAPS[mapId].king, world = MAPS[mapId].world ?? [];
+  const king = MAPS[mapId]?.king, world = MAPS[mapId]?.world ?? [];
   for (const o of objs) {
     const id = String(propOf(o, "boss") ?? ""), boss = bossIndex(id), r = rectOf(o), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
     const bad = (why: string) => console.warn(`[map ${mapId}] Bỏ hang thú vương "${o.name ?? id}": ${why}`);
@@ -341,7 +343,7 @@ function parseWaypoints(mapId: string, objs: any[], portals: Portal[], standable
   for (const o of objs) {
     const name = String(o.name ?? ""), r = rectOf(o), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
     const bad = (why: string) => console.warn(`[map ${mapId}] Bỏ truyền tống trận "${name}": ${why}`);
-    if (MAPS[mapId].kind === "arena") { bad("sân đấu không có truyền tống trận"); continue; }
+    if (MAPS[mapId]?.kind === "arena") { bad("sân đấu không có truyền tống trận"); continue; }
     if (!/^[a-z0-9_]+$/.test(name)) { bad("tên phải là mã chữ thường không dấu (a-z, 0-9, _)"); continue; }
     if (out.some((w) => w.name === name)) { bad("trùng tên"); continue; }
     if (!(r.w > 0 && r.h > 0)) { bad("phải là chữ nhật"); continue; }
@@ -358,7 +360,7 @@ function parseWaypoints(mapId: string, objs: any[], portals: Portal[], standable
  */
 function parseNpcs(mapId: string, objs: any[]): NpcSpot[] {
   const out: NpcSpot[] = [];
-  const kind = MAPS[mapId].kind, safe = objs.length ? rawObjects(mapId).filter((o) => o.type === "safe").map(rectOf) : [];
+  const kind = MAPS[mapId]?.kind ?? "hunt", safe = objs.length ? rawObjects(mapId).filter((o) => o.type === "safe").map(rectOf) : [];
   for (const o of objs) {
     const id = String(propOf(o, "npc") ?? "");
     const bad = (why: string) => console.warn(`[map ${mapId}] Bỏ NPC "${o.name ?? id}": ${why}`);

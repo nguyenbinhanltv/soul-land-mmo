@@ -118,6 +118,7 @@ export const REGIONS: Record<string, Region> = {
   hai_than_dao:       { day: "#fff8e4", night: "#6a8a98", dim: 0.7, water: { col: "#4ac8c8", night: true } }, // đêm sóng phát quang
   loi_tinh_dau:       { day: "#8e8cb6", night: "#8e8cb6", always: "night", water: { col: "#6ab0f0" } },       // luôn đêm, hồ phát sáng
   dai_dau_hon_truong: { day: "#f4dcc0", night: "#f4dcc0", always: "day", dim: 0.6 },      // luôn sáng đuốc
+  phong_tap_dev:      { day: "#fff7e6", night: "#6f7796", house: "#ffbd59", water: { col: "#52d8e8", night: true } }, // Vạn Đạo Diễn Võ Trường (Sandbox v2)
 };
 const DEFAULT_REGION: Region = { day: "#ffffff", night: "#8088a0" };
 
@@ -141,6 +142,12 @@ export const GLOW_PROPS: Record<string, { col: string; r: number; i: number; h: 
   duong_xi_sang: { col: "#b0fff0", r: 36, i: 0.35, h: 8 },
   bui_qua_sang:  { col: "#ffe08a", r: 36, i: 0.35, h: 8 },
   tinh_the_tim:  { col: "#c99bff", r: 44, i: 0.45, h: 14 },
+  // Vật thể kiến trúc Phòng Tập Dev v2 (phong_tap_dev)
+  sb_pillar_dao:  { col: "#62e2f6", r: 64, i: 0.55, h: 52 },
+  sb_mecha_pad:   { col: "#48d8f0", r: 78, i: 0.48, h: 16 },
+  sb_forge_armor: { col: "#ff9b3d", r: 70, i: 0.72, h: 28, flicker: true },
+  sb_altar_blood: { col: "#e0385c", r: 66, i: 0.65, h: 36, flicker: true },
+  sb_ginkgo_gold: { col: "#ffd670", r: 64, i: 0.42, h: 48 },
 };
 /** Ánh cửa nhà ban đêm và mặt nước phát sáng: bán kính, cường độ. */
 const HOUSE_LIGHT = { r: 72, i: 0.8 }, WATER_LIGHT = { r: 70, i: 0.45 };
@@ -157,8 +164,11 @@ const lerpCol = (a: number, b: number, t: number) => {
   return (ch(16) << 16) | (ch(8) << 8) | ch(0);
 };
 
-/** Giờ Việt Nam (0–24, có phần lẻ), hoặc giờ đứng yên `?gio=`. */
-export const vnHour = () => CLOCK ?? (((Date.now() / 3600000 + 7) % 24) + 24) % 24;
+/** Giờ Việt Nam (0–24, có phần lẻ), hoặc giờ đứng yên `?gio=` / thanh trượt Phòng Tập Dev. */
+let clockOverride: number | null = null;
+export function setClockOverride(h: number | null) { clockOverride = h === null ? null : ((h % 24) + 24) % 24; }
+export function getClockOverride() { return clockOverride; }
+export const vnHour = () => clockOverride ?? CLOCK ?? (((Date.now() / 3600000 + 7) % 24) + 24) % 24;
 /** Mức ngày 0..1: ngày 06:00–18:00, chuyển dần nửa giờ trước và sau mỗi mốc. */
 export function dayness(region: Region, h = vnHour()) {
   if (region.always) return region.always === "day" ? 1 : 0;
@@ -179,7 +189,7 @@ export function attachNormal(scene: Phaser.Scene, key: string, to = key) {
 export class Lighting {
   /** Đang dùng Light2D (WebGL, không `?light=0`). */
   on: boolean;
-  readonly region: Region;
+  region: Region;
   private pool: Phaser.GameObjects.Light[] = [];
   /** Ánh sáng tạm của hồn kỹ (vòng lan, vùng chiêu): bùng lên rồi tắt trong `ms`. */
   private flashes: { x: number; y: number; col: number; r: number; i: number; t0: number; ms: number }[] = [];
@@ -226,6 +236,13 @@ export class Lighting {
   world<T extends Phaser.GameObjects.Components.Pipeline>(o: T): T { if (this.on) o.setPipeline(WORLD); return o; }
   /** Hồn sư, hồn thú, NPC: chịu ánh sáng tròn, màu môi trường nâng về trắng. */
   entity<T extends Phaser.GameObjects.Components.Pipeline>(o: T): T { if (this.on) o.setPipeline(ENTITY); return o; }
+
+  /** Đổi bảng màu vùng ánh sáng lúc đang chạy (Phòng Tập Dev — Khu 5). */
+  setRegion(mapId: string) {
+    this.region = REGIONS[mapId] ?? DEFAULT_REGION;
+    this.day = hexNum(this.region.day);
+    this.night = hexNum(this.region.night);
+  }
 
   /** Mức đêm 0..1 hiện tại (hạt bay ban đêm, ánh cửa nhà, cực quang). */
   nightness() { return 1 - dayness(this.region); }

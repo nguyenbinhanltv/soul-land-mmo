@@ -106,7 +106,7 @@ export async function writeNow(room: MapRoom, id: string, final = false): Promis
   const p = room.state.players.get(id), d = room.pdata.get(id); if (!p || !d || d.travelled || d.gmReset) return false;
   await room.flushAuto(d);
   await room.fogFlush(d);
-  const exit = final ? MAPS[room.state.mapId].exit : undefined, out = exit ? room.map.portals.find((q) => q.to === exit) : undefined;
+  const exit = final ? MAPS[room.state.mapId]?.exit : undefined, out = exit ? room.map.portals.find((q) => q.to === exit) : undefined;
   if (out) {
     const list = room.unsaved(id), bag = room.unsavedBag(d);
     try { await store.saveTravel(d.accountId, list, room.state.mapId, out.to, out.ax, out.ay, bag); }

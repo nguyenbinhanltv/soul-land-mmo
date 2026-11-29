@@ -218,3 +218,85 @@ export function wantSkillFx(scene: Phaser.Scene, id: string, mine: boolean, star
 
 /** Phụ thể của võ hồn thứ `i` trong VOHON (chỉ số server gửi ở `p.vh`; ngoài khoảng thì võ hồn đầu như vohonTextures). */
 export const vohonIdAt = (i: number) => (VOHON[i] ?? VOHON[0]).id;
+
+const CHAR_V2_ANIM_NAMES = ["idle", "walk", "run", "attack", "cast", "hurt", "ult"] as const;
+const MECHA_V2_ANIM_NAMES = ["idle", "walk", "attack", "ult", "eject"] as const;
+
+/** Kiểm tra manifest đã khai báo bộ Nhân Vật Chính Mới v2 (`char_<path>_<m|f>_idle`) hay chưa. */
+export function hasCharV2Spec(path: string, gender: "male" | "female"): boolean {
+  const k = `char_${path}_${gender === "female" ? "f" : "m"}_idle`;
+  return specs.has(k) && !failed.has(k);
+}
+
+/** Tải lười 7 sheet hoạt ảnh của một bộ Nhân Vật Chính Mới v2 (chỉ tải đúng Con Đường & Giới tính đang hiện trên bản đồ). */
+export function wantCharV2(scene: Phaser.Scene, path: string, gender: "male" | "female", start = true): "ready" | "wait" | "code" {
+  const sex = gender === "female" ? "f" : "m";
+  const idleKey = `char_${path}_${sex}_idle`;
+  if (scene.textures.exists(idleKey)) {
+    const rest = CHAR_V2_ANIM_NAMES.map((a) => `char_${path}_${sex}_${a}`).filter((k) => specs.has(k) && !failed.has(k));
+    rest.forEach(touchTexture);
+    if (rest.some((k) => !scene.textures.exists(k))) queue(scene, rest, false, start);
+    return "ready";
+  }
+  if (!specs.has(idleKey) || failed.has(idleKey)) return "code";
+  const keys = CHAR_V2_ANIM_NAMES.map((a) => `char_${path}_${sex}_${a}`).filter((k) => specs.has(k) && !failed.has(k));
+  keys.forEach(touchTexture);
+  queue(scene, keys, false, start);
+  return "wait";
+}
+
+/** Kiểm tra manifest đã khai báo bộ Cơ Giáp Khổng Lồ `mecha_<tier>_idle` hay chưa. */
+export function hasMechaV2Spec(tier: string): boolean {
+  const k = `mecha_${tier}_idle`;
+  return specs.has(k) && !failed.has(k);
+}
+
+/** Tải lười 5 sheet hoạt ảnh của Cơ Giáp Khổng Lồ (`160×160`) theo đúng bậc đang triệu hồi. */
+export function wantMechaV2(scene: Phaser.Scene, tier: string, start = true): "ready" | "wait" | "code" {
+  const idleKey = `mecha_${tier}_idle`;
+  if (scene.textures.exists(idleKey)) {
+    const rest = MECHA_V2_ANIM_NAMES.map((a) => `mecha_${tier}_${a}`).filter((k) => specs.has(k) && !failed.has(k));
+    rest.forEach(touchTexture);
+    if (rest.some((k) => !scene.textures.exists(k))) queue(scene, rest, false, start);
+    return "ready";
+  }
+  if (!specs.has(idleKey) || failed.has(idleKey)) return "code";
+  const keys = MECHA_V2_ANIM_NAMES.map((a) => `mecha_${tier}_${a}`).filter((k) => specs.has(k) && !failed.has(k));
+  keys.forEach(touchTexture);
+  queue(scene, keys, false, start);
+  return "wait";
+}
+
+const DK_V2_ANIM_NAMES = ["idle", "fly", "attack", "ult"] as const;
+
+/** Kiểm tra manifest đã khai báo bộ Biến hình Toàn Thân Đấu Khải `dk_<1..4>_idle` hay chưa. */
+export function hasDauKhaiV2Spec(tier: 1 | 2 | 3 | 4): boolean {
+  const k = `dk_${tier}_idle`;
+  return specs.has(k) && !failed.has(k);
+}
+
+/** Tải lười 4 sheet hoạt ảnh của Toàn Thân Đấu Khải (`128×128`) theo bậc 1–4 Tự. */
+export function wantDauKhaiV2(scene: Phaser.Scene, tier: 1 | 2 | 3 | 4, start = true): "ready" | "wait" | "code" {
+  const idleKey = `dk_${tier}_idle`;
+  if (scene.textures.exists(idleKey)) {
+    const rest = DK_V2_ANIM_NAMES.map((a) => `dk_${tier}_${a}`).filter((k) => specs.has(k) && !failed.has(k));
+    rest.forEach(touchTexture);
+    if (rest.some((k) => !scene.textures.exists(k))) queue(scene, rest, false, start);
+    return "ready";
+  }
+  if (!specs.has(idleKey) || failed.has(idleKey)) return "code";
+  const keys = DK_V2_ANIM_NAMES.map((a) => `dk_${tier}_${a}`).filter((k) => specs.has(k) && !failed.has(k));
+  keys.forEach(touchTexture);
+  queue(scene, keys, false, start);
+  return "wait";
+}
+
+/** Tải lười sheet idle 5 hướng của NPC Phương án B Phòng Tập Dev (`npc_sb_<id>_idle`). */
+export function wantNpcSbV2(scene: Phaser.Scene, id: string, start = true): "ready" | "wait" | "code" {
+  const key = `npc_sb_${id}_idle`;
+  if (scene.textures.exists(key)) { touchTexture(key); return "ready"; }
+  if (!specs.has(key) || failed.has(key)) return "code";
+  touchTexture(key);
+  queue(scene, [key], false, start);
+  return "wait";
+}

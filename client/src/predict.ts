@@ -31,9 +31,12 @@ export function stepSpeed(me: MeState, w: boolean): number {
   return walkSpd * (me.calm && !w ? RUN_MULT : 1);
 }
 
-/** Bật bằng mặc định; `?nopredict` trên địa chỉ trang thì tắt (để so sánh). */
+/** Bật bằng mặc định; `?nopredict` trên địa chỉ trang thì tắt (để so sánh). Có thể đổi lúc đang chạy trong Phòng Tập Dev. */
 const query = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
 export const PREDICT = !query.has("nopredict");
+let predictRuntimeOn = PREDICT;
+export function setPredictEnabled(on: boolean) { predictRuntimeOn = on; }
+export function isPredictEnabled() { return predictRuntimeOn; }
 /** Nhãn gỡ lỗi (trễ giả lập / dự đoán) trên màn chơi: ẩn mặc định, chỉ hiện khi địa chỉ trang có `?debug`. */
 export const DEBUG_TAG = query.has("debug");
 
@@ -141,15 +144,24 @@ export class Predictor {
 
 /**
  * Giả lập ping cao để thử (`?lag=<ms>`, tối đa 1000): trì hoãn mọi gói tin vào và ra của phòng thêm ngần ấy mili giây mỗi chiều.
- * Chỉ ảnh hưởng chính client này; thứ tự gói tin giữ nguyên.
+ * Chỉ ảnh hưởng chính client này; thứ tự gói tin giữ nguyên. Trong Phòng Tập Dev có thể kéo thanh trễ trực tiếp (`setDynamicLag`).
  */
 export const LAG_MS = Math.max(0, Math.min(1000, Number(query.get("lag")) || 0));
-export function addLag(room: { connection: { send(d: any): void; transport: any } }, ms = LAG_MS) {
-  if (!ms) return;
+let dynLagMs = LAG_MS;
+export function setDynamicLag(ms: number) { dynLagMs = Math.max(0, Math.min(1000, Math.round(ms))); }
+export function getDynamicLag() { return dynLagMs; }
+export function addLag(room: { connection: { send(d: any): void; transport: any } }, ms = LAG_MS, alwaysAttach = false) {
+  if (ms !== LAG_MS) dynLagMs = Math.max(0, Math.min(1000, Math.round(ms)));
+  if (!alwaysAttach && !dynLagMs) return;
   const conn = room.connection, ws: WebSocket | undefined = conn.transport?.ws;
   if (!ws?.onmessage) return;
   const recv = ws.onmessage, send = conn.send.bind(conn);
-  ws.onmessage = (e) => { setTimeout(() => recv.call(ws, e), ms); };
+  ws.onmessage = (e) => { const d = dynLagMs; if (d > 0) setTimeout(() => recv.call(ws, e), d); else recv.call(ws, e); };
   // colyseus.js gửi một đoạn của bộ đệm dùng lại cho mọi tin: phải chép trước khi hoãn, không thì tin sau ghi đè tin trước.
-  conn.send = (d) => { const b = d instanceof Uint8Array ? d.slice() : d; setTimeout(() => { if (ws.readyState === WebSocket.OPEN) send(b); }, ms); };
+  conn.send = (d) => {
+    const msNow = dynLagMs;
+    if (msNow <= 0) { if (ws.readyState === WebSocket.OPEN) send(d); return; }
+    const b = d instanceof Uint8Array ? d.slice() : d;
+    setTimeout(() => { if (ws.readyState === WebSocket.OPEN) send(b); }, msNow);
+  };
 }

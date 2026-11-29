@@ -5,6 +5,7 @@ Chạy game ở máy, CI / CD, deploy lên prod. Thiết kế game ở `docs/des
 | Việc | Trang |
 |---|---|
 | Lệnh dev, bot, PostgreSQL / Supabase test, tài khoản test, lệnh GM, nhiều phiên song song | [chay-local.md](chay-local.md) |
+| Phòng Tập Dev (Dev Sandbox / Test Gym): kiểm thử cơ chế game và toàn bộ Assets QA | [phong-tap-dev.md](phong-tap-dev.md) |
 | CI của PR: job, mức bot, cách đọc kết quả | [ci.md](ci.md) |
 | Release → Promote → ArgoCD, quay lui, thông số image / pod, thiết lập GCP một lần | [trien-khai.md](trien-khai.md) (cùng `deploy/gcp/README.md`) |
 | Repo GitOps `soul-land-gitops` (chỉ liên kết, không bí mật) | [gitops.md](gitops.md) |

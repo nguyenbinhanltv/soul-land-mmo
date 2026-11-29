@@ -13,6 +13,8 @@ import { CHANNEL_CAP } from "./rooms/procState.ts";
 import { saveStats } from "./rooms/common.ts";
 import { ArenaRoom } from "./rooms/ArenaRoom.ts";
 import { BiCanhRoom } from "./rooms/BiCanhRoom.ts";
+import { SandboxRoom, SANDBOX_MAP_ID } from "./rooms/SandboxRoom.ts";
+import { buildPreset } from "./testPreset.ts";
 import { store } from "./db.ts";
 import { loginBegin, loginEnd, signupBegin, signupEnd, ssoCheck, apiCheck, loginRate, PASSWORD_MAX_LEN } from "./ratelimit.ts";
 import { GOOGLE, googleClientId, googleEnabled, verifyGoogle, makeTicket, readTicket } from "./google.ts";
@@ -53,7 +55,10 @@ const route = (fn: (req: express.Request, res: express.Response) => Promise<void
 // chMax: số người tối đa mỗi kênh (bot đọc để biết server đang hạ CHANNEL_MAX cho phần thử nhiều kênh).
 // Redis đã bật mà đang mất (#561): 503 để cân bằng tải / trình quản lý ngừng chuyển người chơi mới tới (fail-closed); tiến trình KHÔNG thoát, tự phục hồi khi
 // Redis có lại. `/live` luôn 200 khi tiến trình còn chạy (dành cho liveness probe, không khởi động lại chỉ vì Redis mất).
-app.get("/health", (_q, r) => { const up = presenceBackend.healthy(); r.status(up ? 200 : 503).json({ ok: up, chMax: CHANNEL_CAP, ...(up ? {} : { redis: "down" }) }); });
+app.get("/health", (_q, r) => {
+  const up = !stopping && presenceBackend.healthy();
+  r.status(up ? 200 : 503).json({ ok: up, chMax: CHANNEL_CAP, ...(stopping ? { stopping: true } : presenceBackend.healthy() ? {} : { redis: "down" }) });
+});
 app.get("/live", (_q, r) => { r.json({ ok: true }); });
 
 /** Giới hạn theo IP cho REST có token (#735): hết lượt thì trả 429 + Retry-After và trả false. */
@@ -67,7 +72,17 @@ function apiGate(req: express.Request, res: express.Response) {
 const NAME_RE = /^[\p{L}\p{N}_ ]{3,20}$/u, NAME_ERR = "Tên 3–20 ký tự, chỉ gồm chữ, số, dấu cách hoặc _.", RESERVED_ERR = "Tên này dành riêng cho hệ thống, hãy chọn tên khác.";
 
 // Cấu hình công khai cho client: googleClientId null = ẩn nút Google (GOOGLE_CLIENT_ID không phải bí mật).
-app.get("/api/config", (_q, r) => { r.json({ googleClientId: googleEnabled() ? googleClientId() ?? "" : null }); });
+const DEV_SANDBOX = process.env.DEV_SANDBOX === "1";
+app.get("/api/config", (_q, r) => { r.json({ googleClientId: googleEnabled() ? googleClientId() ?? "" : null, ...(DEV_SANDBOX ? { sandboxEnabled: true } : {}) }); });
+
+// Đăng nhập nhanh Phòng Tập Dev (chỉ khi DEV_SANDBOX=1): tạo/nạp lại tài khoản RAM "Dev Sandbox" mức `max` để vào thẳng trong 1 giây.
+if (DEV_SANDBOX) app.post("/api/dev/sandbox-login", route(async (req, res) => {
+  const preset = req.body?.preset === "giua-game" || req.body?.preset === "moi" ? req.body.preset : "max";
+  const name = "Dev Sandbox";
+  const seeded = await store.seedTestAccount(name, "dev-sandbox-local", buildPreset(preset));
+  const token = await store.startSession(seeded.accountId);
+  res.json({ token, accountId: seeded.accountId, name, preset, roomName: "sandbox", mapId: SANDBOX_MAP_ID });
+}));
 
 // Đăng nhập (tự tạo tài khoản nếu tên chưa tồn tại).
 app.post("/api/login", route(async (req, res) => {
@@ -274,6 +289,8 @@ gameServer.define("map", MapRoom).filterBy(["mapId"]);
 gameServer.define("arena", ArenaRoom);
 // Bí Cảnh (5.22, P3): mỗi lượt một phòng riêng một người, server mở khi trừ lượt (bicanh.ts, vé giữ chỗ); client vào bằng mã phòng (joinById); mở ở tiến trình giữ vé.
 gameServer.define("bicanh", BiCanhRoom);
+// Phòng Tập Dev (chỉ mở khi DEV_SANDBOX=1): cách ly hoàn toàn với môi trường production.
+if (DEV_SANDBOX) gameServer.define("sandbox", SandboxRoom);
 // Client không gọi được `create` (mặc định Colyseus mở cho mọi người, kể cả chưa đăng nhập): mở phòng bản đồ mới chỉ qua
 // joinOrCreate khi mọi kênh đầy, sân đấu chỉ do server mở (arenaQueue.ts, matchMaker.createRoom). Chặn tự mở kênh riêng (#164);
 // joinOrCreate / joinById kiểm token ở static onAuth trước khi giữ chỗ / mở kênh (#235).

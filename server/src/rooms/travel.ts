@@ -148,7 +148,7 @@ export function recallDeny(room: MapRoom, id: string): string | null {
   if (!p || !d || d.travelling) return "";
   if (d.travelCast) return d.travelCast.wp ? "Đang niệm truyền tống." : "Đang đi qua cổng.";
   if (p.dead) return "Đã gục ngã, không truyền tống được.";
-  if (MAPS[room.state.mapId].kind === "boss") return `${MAPS[room.state.mapId].name} cấm truyền tống: muốn rời đi hãy tới cổng.`; // chủ repo 2026-10-31: cấm Ở TRONG và RỜI KHỎI; tới đây (đích) vẫn theo luật thường
+  if (MAPS[room.state.mapId]?.kind === "boss") return `${MAPS[room.state.mapId].name} cấm truyền tống: muốn rời đi hãy tới cổng.`; // chủ repo 2026-10-31: cấm Ở TRONG và RỜI KHỎI; tới đây (đích) vẫn theo luật thường
   if (d.absorbing) return "Đang hấp thụ hồn hoàn, không truyền tống được.";
   const ctl = room.pctl(d); if (ctl.noMove || ctl.wander) return `Đang bị ${room.ccName(d, true)}: không truyền tống được.`; // #116
   if (d.fight < TEAM_COMBAT_SECS) return `Đang giao chiến: rời xa hồn thú ${TEAM_COMBAT_SECS} giây rồi mới truyền tống được.`;
@@ -183,7 +183,7 @@ export function startWaypoint(room: MapRoom, id: string, key: string) {
   const p = room.state.players.get(id)!, d = room.pdata.get(id)!, warn = (t: string) => room.log(id, t, "#ffb35c");
   const here = room.map.waypointAt(p.x, p.y), remote = !here;
   if (remote) {
-    if (MAPS[room.state.mapId].kind === "arena") return warn("Trong sân đấu không dịch chuyển được."); // phòng thủ thêm: ArenaRoom / BiCanhRoom đã chặn tin `wp`
+    if (MAPS[room.state.mapId]?.kind === "arena") return warn("Trong sân đấu không dịch chuyển được."); // phòng thủ thêm: ArenaRoom / BiCanhRoom đã chặn tin `wp`
     if (d.auto) return warn("Đang tự săn: hãy tắt tự săn rồi mới dịch chuyển được.");
   }
   const to = allWaypoints().find((w) => w.key === key);
