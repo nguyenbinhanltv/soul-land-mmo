@@ -1,6 +1,6 @@
 # Thành Tựu
 
-Màn **Thành Tựu** ghi lại những mốc người chơi đã đạt (cấp, sưu tầm võ hồn, săn boss, nhiệm vụ, đấu trường, Bí Cảnh) và cho **thưởng nhỏ nhận một lần**. Thẻ "Thành Tựu" ở hub hiện đang khóa ("Sắp có", `client/src/hubMenu.ts`). Số liệu ở `shared/data.ts` (tên hằng trong dấu `code`; tên *(đề xuất)* chưa tồn tại). Số issue ở cuối file. **Server (P1–P4) đã có code** (#1317: `ACHV` ở `shared/data.ts`, `039_thanh_tuu.sql`, `server/src/rooms/achv.ts`, bot nhóm `achv`, soát `docs/tech/soat-gian-lan-thanh-tuu.md`); P5 màn client (`client/src/achvScreen.ts`, thẻ `achv` ở hub) xong.
+Màn **Thành Tựu** ghi lại những mốc người chơi đã đạt (cấp, sưu tầm võ hồn, săn boss, nhiệm vụ, đấu trường, Bí Cảnh) và cho **thưởng nhỏ nhận một lần**. Số liệu ở `shared/data.ts`. Số issue ở cuối file. **Đã hoàn tất P1–P5** (#1317: `ACHV` ở `shared/data.ts`, `039_thanh_tuu.sql`, `server/src/rooms/achv.ts`, bot nhóm `achv`, soát `docs/tech/soat-gian-lan-thanh-tuu.md`, màn client `client/src/achvScreen.ts`, thẻ `achv` ở `client/src/hubMenu.ts`).
 
 Tham chiếu: chỉ học bố cục (danh mục theo nhóm, thanh tiến độ, nút nhận) từ bộ tham chiếu UI của #877; không chép tên / chữ / ảnh.
 
@@ -102,7 +102,7 @@ Nguyên tắc: **thưởng nhỏ, lấy từ vật phẩm đã có, tổng cả 
 
 ### Giao diện
 - Khi mở lại, giữ nội dung cũ để đọc và báo đang cập nhật; `get` quá hạn thì ghi rõ dữ liệu cũ, lỗi cập nhật và **Thử lại** (chỉ gửi `get`). Tin hợp lệ mới xóa cảnh báo; dùng chung timer với nhận thưởng, không tự retry (#1566).
-Chất liệu **Giấy** (kit gốc, `docs/art/ui-kit.md`): cửa sổ riêng mở từ thẻ `achv` ở hub (`client/src/hubMenu.ts`, hiện `why: "Sắp có"` → nối bảng, bỏ khóa); Esc đóng theo ngăn xếp (`panelStack.ts`); PC.
+Chất liệu **Giấy** (kit gốc, `docs/art/ui-kit.md`): cửa sổ riêng mở từ thẻ `achv` ở hub (`client/src/hubMenu.ts`, đã nối bảng); Esc đóng theo ngăn xếp (`panelStack.ts`); PC (Q40).
 - **Bố cục:** cột nhóm bên trái (Cấp, Sưu tầm, Săn, Nhiệm vụ, Đấu trường, Bí Cảnh), danh sách thành tựu bên phải; mỗi dòng: tên, mô tả điều kiện, thanh tiến độ `chỉ số / ngưỡng`, thưởng, nút "Nhận" (vùng bấm 32–44 px).
 - **Trạng thái dòng** (hình + chữ, không chỉ màu): *chưa đạt* (thanh tiến độ), *đạt, chưa nhận* (nổi bật + nút Nhận + chấm đỏ nhóm), *đã nhận* (xám + dấu tick).
 - **Trạng thái bắt buộc:** đang tải, đang gửi (nút tắt, không cho bấm đôi), thành công (toast + dòng đổi trạng thái), lỗi (lý do tiếng Việt; "Túi không đủ chỗ" ghi rõ), mất kết nối, chưa có thành tựu nào (nhóm trống).
@@ -119,7 +119,7 @@ Chất liệu **Giấy** (kit gốc, `docs/art/ui-kit.md`): cửa sổ riêng m�
 | P5 | Client: màn Thành Tựu kit Giấy + chấm đỏ hub | `client-ui` + ảnh chụp Chrome headless (`--mute-audio`) đủ trạng thái |
 
 ### Câu hỏi mở (cho chủ repo)
-1. **Nhận tay hay tự phát:** đề xuất nhận tay (nút "Nhận", an toàn khi túi đầy). Tự phát thưởng kèm thư (hub "Thư" chưa có) để sau.
+1. **Nhận tay hay tự phát:** đã chốt nhận tay (nút "Nhận", an toàn khi túi đầy); hệ Thư (`docs/design/thu.md`) đã xong và có thể nối làm kênh dự phòng khi cần.
 2. **Thành tựu đã đạt từ trước khi có tính năng** (người chơi cấp cao, sưu tầm nhiều): đề xuất **tính ngay** cho nhóm suy từ trạng thái (cấp, sưu tầm, sao, nhiệm vụ, thắng đấu trường) và **bắt đầu từ 0** cho nhóm bộ đếm mới (săn, Bí Cảnh, khảo hạch ngày).
 3. **Thành tựu ẩn / huy hiệu hiển thị cạnh tên:** để v2; v1 chỉ có danh sách và thưởng nhỏ.
 

@@ -42,17 +42,17 @@ Chuột / phím là chính; chỉ chơi trên máy tính. Giao diện điện th
 - **Chặn** (mục 5.9 "Bạn bè"): server không gửi tin của người bị chặn ở mọi kênh (bản đồ, tổ đội, tông môn, thế giới) tới người chặn; tin riêng giữa hai người báo lỗi cho người gửi.
 - Độ dài tối đa `CHAT_MAX_LEN`; chống spam riêng từng kênh (`server/src/ratelimit.ts`, spam một kênh không làm hết lượt kênh khác).
 
-**Ô chat** (máy tính và điện thoại):
-- Tab Tất cả / Bản đồ / Tổ đội / Riêng / Tông / Thế giới (bấm / chạm; tab có tin mới hiện chấm).
+**Ô chat** (PC; lịch sử cuộn xem `docs/design/chat-lich-su.md`, thông báo nhặt đồ xem `docs/design/thong-bao-nhat-do.md`):
+- 7 tab: Tất cả / Bản đồ / Tổ đội / Riêng / Tông / Thế giới / Hệ thống (tab có tin mới hiện chấm).
 - Chọn tab hoặc đang gõ thì khung mở rộng (lịch sử không mờ, cuộn được); bấm lại tab hoặc Esc thì đóng.
 - Tin thường gửi theo tab đang chọn (tab Riêng gửi cho người trò chuyện riêng gần nhất).
 - Mỗi kênh một màu: tổ đội xanh lá như chấm đồng đội, tin riêng tím, thế giới vàng, tông môn lam ngọc; ở tab Tất cả có nhãn kênh.
-- Thông báo riêng cho mình (lỗi, đồ rơi…) hiện ở mọi tab.
+- Thông báo riêng cho mình (lỗi, nhặt đồ, thưởng…) định tuyến vào kênh Hệ thống (bật mặc định ở Tất cả).
 
 ### Di chuyển
 Số ở `shared/data.ts`, mục "Di chuyển".
 - Hồn sư đi bộ `PLAYER_SPEED` pixel/giây nhân hệ số `spd` theo hệ (`HE`, Mẫn công nhanh hơn).
-- **Ngoài giao chiến tự chạy**, nhanh gấp `RUN_MULT`; giữ Shift thì đi bộ. **Đang giao chiến luôn đi bộ** (đánh trúng hoặc bị đánh là về đi bộ ngay, hết giao chiến thì chạy lại). Tăng tốc, Làm chậm (`SLOW_CAP`), Choáng / Trói áp lên tốc độ đang dùng như cũ. Điện thoại không có Shift: kéo cần điều khiển một phần thì đi chậm theo độ lệch.
+- **Ngoài giao chiến tự chạy**, nhanh gấp `RUN_MULT`; giữ Shift thì đi bộ. **Đang giao chiến luôn đi bộ** (đánh trúng hoặc bị đánh là về đi bộ ngay, hết giao chiến thì chạy lại). Tăng tốc, Làm chậm (`SLOW_CAP`), Choáng / Trói áp lên tốc độ đang dùng như cũ.
 - Hồn thú lang thang chậm và đuổi nhanh (mục 5.3 "Luật chung của hồn thú").
 
 ### Giao chiến

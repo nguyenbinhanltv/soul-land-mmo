@@ -19,7 +19,7 @@ Tham chiếu bố cục: ảnh 10 (phúc lợi) trong bộ tham chiếu UI của
   - Số ô ký bù tối đa mỗi chu kỳ `CHECKIN.makeupMax` (kể cả lượt miễn phí lẫn trả phí).
   - **Lượt ký bù** ghi ở trạng thái tài khoản (không phải vật phẩm trong túi, không bán / bỏ / chuyển được). Nguồn: một số lượt **miễn phí** mỗi chu kỳ `CHECKIN.makeupFree`; thêm lượt ngoài mức miễn phí tốn Hồn Tệ lũy tiến `CHECKIN.makeupFee[i]` (nguồn ra Hồn Tệ, mục 5.7). Chọn thêm nguồn nào là câu hỏi mở 4.
   - Mốc đặc biệt đã qua ký bù được như ô khác.
-- **Mốc đặc biệt** `CHECKIN.milestones` (đề xuất ô thứ 7, 14, 21 theo hiển thị, tức chỉ số 6, 13, 20): quà lớn hơn, vẽ nổi (nền vàng + nhãn). **Mốc theo tổng số ô đã ký** hay **theo số thứ tự ô** là câu hỏi mở 3; mặc định đề xuất: theo số thứ tự ô, để ký bù ô 7 vẫn nhận mốc 7.
+- **Mốc đặc biệt** `CHECKIN.milestones` (ô thứ 7, 14, 21 theo hiển thị, tức chỉ số 6, 13, 20; đã chốt Q52): quà lớn hơn, vẽ nổi (nền vàng + nhãn), tính **theo số thứ tự ô** nên ký bù ô 7 vẫn nhận mốc 7.
 - **Hoàn tất chu kỳ:** ký đủ mọi ô → ngày kế tiếp mở chu kỳ mới. Có thể thêm quà "đủ chu kỳ" bằng chính mốc cuối (không thêm nguồn thưởng).
 
 ### Dữ liệu và nơi tính
@@ -43,7 +43,7 @@ checkin_state (
 ```
 
 - Một dòng mỗi tài khoản (mask 21 bit, không bảng con): nhỏ, đọc một lần lúc vào phòng. Không cần Redis: dữ liệu theo tài khoản, ghi hiếm.
-- **Ghi có điều kiện, nguyên tử:** `UPDATE checkin_state SET mask = mask | $bit, …, ver = ver + 1 WHERE account_id = $a AND ver = $ver AND (mask & $bit) = 0` kèm túi và Hồn Tệ **trong cùng một transaction** (như `claimBoss`, đổi mảnh ở Thương hội, thưởng tuần tông). Hai tab / hai tiến trình / bấm dồn: chỉ một lần thắng, lần còn lại nhận "đã điểm danh". Túi không đủ chỗ cho **cả** phần quà thì từ chối, **không** mất ô (như đổi mảnh).
+- **Ghi có điều kiện, nguyên tử:** `UPDATE checkin_state SET mask = mask | $bit, …, ver = ver + 1 WHERE account_id = $a AND ver = $ver AND (mask & $bit) = 0` kèm túi và Hồn Tệ **trong cùng một transaction** (như `claimBoss`, đổi mảnh ở Thương hội, thưởng tuần tông). Hai tab / hai tiến trình / bấm dồn: chỉ một lần thắng, lần còn lại nhận "đã điểm danh". Túi đầy thì toàn bộ phần quà tự động chuyển vào **Thư hệ thống** trong cùng transaction (`docs/design/thu.md`, #1622); chỉ từ chối (không mất ô) khi cả túi lẫn hộp thư đều đầy.
 - Cách ghi: giữ chỗ ngay trong RAM (cờ như `claimBusy`: không bán / bỏ / hấp thụ trong lúc chờ), rồi xếp vào chuỗi lưu `this.chain(d, fn)`; DB báo thất bại thì hoàn lại (không cộng quà, không đổi mask). Lỗi ghi không được làm bộ nhớ và DB lệch (bài học #796).
 - `Store.checkinGet(accountId)` và `Store.checkinClaim(accountId, patch, bag)` thêm vào **cả** `PgStore` lẫn `MemoryStore`. `Store.removeTestAccount` thêm bảng này. Không `DROP` hay đổi kiểu cột cũ; đổi `CHECKIN.days` sau này không ảnh hưởng dữ liệu cũ vì chu kỳ đang chạy giữ `start_day` (đổi cỡ lưới chỉ áp cho chu kỳ mới: lưu `days` kèm nếu muốn an toàn hơn).
 
@@ -106,7 +106,7 @@ Chất liệu **Mực** đầy khung (màn Phúc Lợi) có tấm **Giấy** cho
 - **Lưới 7 × 3:** mỗi ô: số ngày, biểu tượng quà (icon vật phẩm hiện có), `x N`. Mốc đặc biệt nền vàng + nhãn "Mốc" (dạng + chữ, không chỉ màu).
 - **Trạng thái ô** (hình + dấu): *đã ký* (xám + tick), *ký bù được* (viền nét đứt, tooltip "Ký bù: tốn 1 lượt"), *hôm nay* (nổi, mũi tên, đếm lùi tới 00:00), *tương lai* (bình thường, không bấm), *mốc*; *vừa ký bù* (nhãn "bù" nhỏ). Ô quá khứ chưa ký và hết lượt ký bù: *khóa* (xám + lý do trong tooltip).
 - **Đếm ngược:** thời gian còn lại của chu kỳ và tới 00:00 lấy từ `endsAt` / `now` của server (đã bù lệch giờ), chỉ để hiển thị.
-- **Trạng thái bắt buộc của màn:** *chưa có chu kỳ* (hiện lưới trống kèm "Điểm danh để bắt đầu chu kỳ mới"), *đang tải*, *đang gửi* (nút tắt + vòng quay; không cho bấm đôi), *thành công* (toast + ô đổi trạng thái + quà bay vào túi), *lỗi* (lý do tiếng Việt, ô không đổi; túi đầy ghi rõ "Túi không đủ chỗ"), *mất kết nối*, *hết chu kỳ chờ mở chu kỳ mới*. Xác nhận 2 bước khi ký bù tốn Hồn Tệ (luật 8).
+- **Trạng thái bắt buộc của màn:** *chưa có chu kỳ* (hiện lưới trống kèm "Điểm danh để bắt đầu chu kỳ mới"), *đang tải*, *đang gửi* (nút tắt + vòng quay; không cho bấm đôi), *thành công* (toast + ô đổi trạng thái + quà vào túi hoặc vào Thư nếu túi đầy), *lỗi* (lý do tiếng Việt, ô không đổi; túi và hộp thư đều đầy thì báo rõ), *mất kết nối*, *hết chu kỳ chờ mở chu kỳ mới*. Xác nhận 2 bước khi ký bù tốn Hồn Tệ (luật 8).
 - Cột mục bên trái chỉ có **một mục** ở v1; thêm mục cần quyết định riêng (quà theo mốc cấp, v.v.).
 - Esc đóng theo ngăn xếp (`panelStack.ts`); PC (Q40).
 
@@ -121,7 +121,7 @@ Chất liệu **Mực** đầy khung (màn Phúc Lợi) có tấm **Giấy** cho
 | P5 | Soát chống gian lận (`anti-cheat-audit`) + `balance-review` bảng trần quà | tài liệu soát + bảng quan hệ với số thật |
 
 ### Câu hỏi mở
-Gom ở mô tả PR; riêng phúc lợi: (3) chu kỳ riêng từ lần ký đầu hay chu kỳ chung theo lịch, mốc theo thứ tự ô hay tổng số ô đã ký; (4) nguồn lượt ký bù.
+Đã chốt toàn bộ ở `docs/quyet-dinh.md` (Q52): chu kỳ riêng mỗi tài khoản từ lần ký đầu, mốc theo số thứ tự ô, ký bù gồm lượt miễn phí + trả Hồn Tệ lũy tiến.
 
 ## Lịch sử / issue liên quan
 - Khung màn: bộ spec UI (#877, mục 3 dòng 13).

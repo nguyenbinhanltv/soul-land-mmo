@@ -63,7 +63,7 @@ export function beastStats(years: number) {
   return { hp: Math.round(mix(a.hp, b.hp)), dmg: +mix(a.dmg, b.dmg).toFixed(2), xp: Math.round(mix(a.xp, b.xp)) };
 }
 /**
- * "Quái trâu hơn" (#1714, chủ repo chọn hướng này; chờ chủ repo duyệt số): hệ số theo mốc TIERS (nội suy log như beastStats) nhân
+ * "Quái trâu hơn" (#1714, Q57: chủ repo đã chốt và duyệt số): hệ số theo mốc TIERS (nội suy log như beastStats) nhân
  * thêm vào CHỈ hồn thú thường (rank 0) khi sinh và khi tính ủy thác. `hp`: máu; `dmg`: sát thương đòn thường; `xp`: kinh nghiệm một con; `def`: nhân thủ (BEAST_DEF, vẫn kẹp ở `cap`; beastDef với `tough`).
  * Mục tiêu (docs/design/hon-thu-boss.md "Quái trâu hơn"): thời gian hạ một con cùng cấp tăng gấp ~4 (đánh một mình vài giây → 4–10 giây,
  * đội 4 người ~1–2,5 giây), mất nhiều máu hơn mỗi trận, còn kinh nghiệm mỗi giờ giữ gần như cũ (`xp` bù phần thời gian dài thêm) nên

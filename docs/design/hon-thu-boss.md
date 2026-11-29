@@ -61,7 +61,7 @@ Mỗi lần hạ hồn thú, mỗi loại đồ tung tỉ lệ riêng theo niên
 - Hồn hoàn luôn rơi; mảnh võ hồn `SHARD_DROP`; hồn cốt `BONE_DROP`; hồn hạch `CORE_DROP` (kèm khoảng sao).
 - Hồn thú càng già tỉ lệ càng cao; tinh anh và boss có hệ số riêng (mục 5.4).
 
-### Ẩn tên hồn thú và độ khó farm (đề xuất #1714, chờ chủ repo chốt)
+### Ẩn tên hồn thú và độ khó farm (đã chốt Q57 & Q58)
 **Vấn đề (chủ repo):** farm hồn thú quá dễ. **Nguyên nhân đo được** (số trong `shared/data.ts`, không chép lại):
 - Hồi sinh gần như tức thì: mỗi vùng (`zones`) bù thiếu 1 con mỗi 1,2 giây (`tick.ts`, `spawnBeast`), không có thời gian chờ theo con bị hạ; chỉ tinh anh có `ELITE.respawn`.
 - Mọi con hạ đều rơi hồn hoàn (luật "hồn hoàn luôn rơi", trên) và Hồn Tệ (`BEAST_COIN`); mật độ `BEAST_DENSITY` đủ dày để vùng luôn có quái hợp cấp (`AUTO_PACE` chỉ chặn nhanh hơn tự đánh, không chặn dễ).
@@ -85,7 +85,7 @@ Mỗi lần hạ hồn thú, mỗi loại đồ tung tỉ lệ riêng theo niên
 - **Luật:** sổ tay chỉ ghi số lần hạ từng loài và hiện tên trong màn Sổ Tay Thú; **không còn quyết định tên trên bản đồ** (rank 0 luôn "???" kể cả loài đã hạ, Q58 / #1821). Loài chỉ vào sổ khi người chơi **hạ** một con (#1762: bỏ ghi "đã gặp" khi lại gần, vì nó làm lộ tên từ xa). Dòng `bestiary` `kills = 0` do cơ chế cũ để lại bị `dexLoad` và client bỏ qua (không xóa DB, không SQL mới). Tinh anh / thú vương / boss có tên riêng, không vào sổ.
 - **Ai ghi:** chỉ server (`rooms/dex.ts`): khi hạ một con thường thì cộng `kills` cho người hạ và đồng đội cùng chia kinh nghiệm. Client không có tin nào khai "đã hạ"; tin `dex {op:"get"}` chỉ xin đọc.
 - **Lưu và gửi:** bảng `bestiary` (`041_so_tay_hon_thu.sql`, xem `docs/tech/du-lieu-db.md`), sổ theo tài khoản nên đi qua mọi bản đồ / kênh. Gửi riêng bằng tin `dex {set, full?}` (`docs/tech/giao-thuc-server.md`), không vào state chung: người khác không biết sổ của mình.
-- **Giao diện:** mục "Sổ Tay Thú" trong Hub (`client/src/dexScreen.ts`, khung Giấy): danh sách loài theo `BEASTS`, loài chưa hạ giấu tên, kèm số lần hạ. Sổ chỉ ghi nhận loài đã gặp / hạ; không làm lộ tên trên bản đồ (nhãn, khung mục tiêu, chip "Đang đánh" luôn "???" với rank 0).
+- **Giao diện:** mục "Sổ Tay Thú" trong Hub (`client/src/dexScreen.ts`, khung Giấy): danh sách loài theo `BEASTS`, loài chưa hạ giấu tên, kèm số lần hạ. Sổ chỉ ghi nhận loài đã hạ; không làm lộ tên trên bản đồ (nhãn, khung mục tiêu, chip "Đang đánh" luôn "???" với rank 0).
 - **Không làm:** thưởng khi lấp đầy sổ, hiện thông tin chi tiết loài (hồn kỹ rơi…), hạ tinh anh vào sổ. Việc sau nếu chủ repo muốn.
 
 ## 5.4 Bậc hồn thú: thường, tinh anh, thú vương, boss thế giới

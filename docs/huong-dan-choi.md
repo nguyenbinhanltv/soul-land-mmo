@@ -27,15 +27,15 @@ Mọi con số (tỉ lệ, giá, giờ boss, giới hạn niên hạn…) đều
 ---
 
 ## 1. Vào game: tạo nhân vật và lễ thức tỉnh
-1. **Đăng nhập:** nhập tên hồn sư và mật khẩu rồi bấm "Vào game". Tên chưa có thì tự tạo tài khoản mới, nên nhớ mật khẩu.
-2. **Tạo nhân vật:** chọn giới tính, tông da, kiểu tóc, màu tóc, màu áo. Ngoại hình **chỉ chọn được một lần**. Hồn sư chỉ là hình đại diện: cấp, chỉ số và hồn hoàn thuộc về từng võ hồn.
+1. **Đăng nhập:** nhập tên hồn sư và mật khẩu rồi bấm "Vào game" (tên chưa có thì tự tạo tài khoản mới), hoặc dùng **Đăng nhập Google** (có thể liên kết thêm Google sau trong tài khoản).
+2. **Tạo nhân vật:** chọn mẫu dựng sẵn hoặc tự tạo ngoại hình LPC (giới tính, tông da, kiểu tóc, trang phục…). Lần tạo đầu miễn phí; sau này vẫn **đổi được ngoại hình ở Thợ may** (Nặc Đinh Thành / Thiên Đấu Thành; lần đổi đầu miễn phí, các lần sau tốn Hồn Tệ). Hồn sư chỉ là hình đại diện: cấp, chỉ số và hồn hoàn thuộc về từng võ hồn.
 3. **Lễ thức tỉnh** (chấp sự Tố Vân Đào làm lễ, chỉ một lần): bạn nhận **Lam Ngân Thảo** và **tự chọn một võ hồn SSR**. Hồn lực bẩm sinh do trời định là cấp khởi đầu của cả hai võ hồn (gặp "tiên thiên mãn hồn lực" là may mắn nhất). Không có thức tỉnh lại, và võ hồn không bao giờ bị xóa.
 4. Bạn bắt đầu ở **Thánh Hồn Thôn** (quê Đường Tam) với một ít đan dược khởi đầu trong túi.
 
 > Mẹo chọn võ hồn: đọc dòng hệ và lối đánh trên thẻ. Lam Ngân Thảo là **Khống chế**, nên chọn một võ hồn **Cường công** hoặc **Mẫn công** để đánh chính thì hai võ hồn bổ sung cho nhau ngay từ đầu. Võ hồn không chọn vẫn mở được sau bằng mảnh (mục 4).
 
 ## 2. Điều khiển
-Chơi được bằng chuột / bàn phím hoặc chạm trên điện thoại.
+Game tối ưu cho **máy tính (chuột + bàn phím)**; giao diện điện thoại hiện đang hoãn chưa hỗ trợ đầy đủ.
 
 | Phím | Việc |
 |---|---|
@@ -69,12 +69,11 @@ Chơi được bằng chuột / bàn phím hoặc chạm trên điện thoại.
 - **Esc** đóng từng lớp một, mỗi lần nhấn đóng **một** thứ: bản đồ khu vực, khung chat đang mở, rồi bảng trên cùng (bảng vừa mở hoặc vừa bấm vào ở trên cùng); hết bảng mới bỏ khoá mục tiêu.
 - Khi tiêu điểm bàn phím đang ở một nút trong bảng, Tab xoay vòng trong bảng và Space / Enter bấm nút đó, không thành đổi mục tiêu hay đánh. Nút vừa bấm chuột không tính, nên chơi bằng chuột rồi bấm Space vẫn đánh được.
 
-**Hướng dẫn lần đầu:** vào game lần đầu có thẻ giấy 4 bước (đi, khoá hồn thú và tự đánh, hồn kỹ, nhặt và hấp thụ hồn hoàn). "Tiếp" bỏ qua một bước, "Bỏ qua" tắt cả hướng dẫn; nút "Hướng dẫn" (?) ở menu xem lại từ đầu.
+**Hướng dẫn lần đầu:** vào game lần đầu có hai chuỗi nối tiếp — "Hướng dẫn điều khiển" (4 bước) và "Làm quen hệ thống" (6 bước). Có thể xem lại bất kỳ lúc nào ở mục **Cẩm Nang** trong Menu Hub (**魂**).
 
-- **Chuột:** bấm vào hồn sư khác để mở menu người chơi (mời tổ đội, nhắn riêng, kết bạn, chặn), bấm vào NPC để nói chuyện. Các nút "Đội hình", "Túi đồ", "Cộng minh", "Âm thanh" ở khung chỉ số; "Thế giới", "Vùng" và "Kênh N" quanh radar.
-- **Điện thoại:** cần điều khiển ảo để đi (kéo một phần thì đi chậm), nút "Đánh", "Nhặt", "Chân Thân", 4 nút hồn kỹ, 3 nút nhỏ bên trái thanh hồn kỹ cho kỹ năng hồn cốt; chạm ô trên thanh đội hình để đổi võ hồn; chạm NPC ("Chạm để nói chuyện"), chạm truyền tống trận, chạm nút trong hộp cổng.
-- **Lệnh chat:** `/b` chat bản đồ, `/d` tổ đội, `/t <tên>` tin riêng, `/r` trả lời, `/tm` tông môn, `/tg` kênh thế giới (có yêu cầu cấp và nhịp gửi), `/moi <tên>` mời vào tổ đội, `/roi` rời tổ đội, `/hat` bật / tắt hạt bay và thời tiết. Ô chat có tab Tất cả / Bản đồ / Tổ đội / Riêng / Tông / Thế giới; tin thường gửi theo tab đang chọn.
-- **Cỡ giao diện:** mặc định **100%**; chọn **Tự động** thì màn lớn được phóng to theo từng bậc (màn 1366 giữ cỡ gốc, màn rộng hơn lên các bậc lớn hơn). Muốn tự chọn thì vào Cài đặt (nút "Cài đặt âm thanh và giao diện") → "Cỡ giao diện", chọn Tự động hoặc một mức cố định; lựa chọn được nhớ trong trình duyệt. Màn hẹp (điện thoại) thì Nhân vật và Túi chỉ hiện một bảng một lúc, đổi qua lại bằng thẻ ở đầu màn hình.
+- **Chuột và HUD:** bấm vào hồn sư khác để mở menu người chơi (mời tổ đội, nhắn riêng, kết bạn, chặn), bấm vào NPC để nói chuyện. Bấm huy hiệu **魂** (giữa trên) hoặc avatar cột trái (hoặc Esc khi không mở bảng) để mở **Menu Hub** truy cập toàn bộ màn hệ thống (Võ Hồn, Nhân Vật, Bí Cảnh, Phúc Lợi, Thành Tựu, Xếp Hạng, Lịch Hoạt Động, Danh Hiệu, Sổ Tay Thú, Thư, Thông báo, Cài đặt, Cẩm Nang). Cột trái gộp khung **Nhiệm vụ | Tổ đội** ngay dưới chỉ số; góc phải là **Radar** kèm nút Bản đồ và Kênh.
+- **Lệnh chat:** `/b` chat bản đồ, `/d` tổ đội, `/t <tên>` tin riêng, `/r` trả lời, `/tm` tông môn, `/tg` kênh thế giới (có yêu cầu cấp và nhịp gửi), `/moi <tên>` mời vào tổ đội, `/roi` rời tổ đội, `/hat` bật / tắt hạt bay và thời tiết. Ô chat có **7 tab**: Tất cả / Bản đồ / Tổ đội / Riêng / Tông / Thế giới / **Hệ thống** (nhặt đồ, kinh nghiệm, Hồn Tệ ghi vào Hệ thống); tin thường gửi theo tab đang chọn.
+- **Cỡ giao diện:** mặc định **100%**; chọn **Tự động** trong Cài đặt → Giao diện (hoặc Trợ năng: 3 cỡ chữ, chế độ mù màu, giảm chuyển động) để phóng to theo màn lớn; lựa chọn được nhớ trong trình duyệt.
 - Máy yếu, khung hình giật: game tự tắt hiệu ứng ánh sáng và báo trong khung tin; có thể mở game với `?light=0` ở cuối địa chỉ để luôn tắt.
 
 ## 3. Vòng chơi chính
@@ -127,13 +126,13 @@ Mỗi người có đội tối đa **4 võ hồn**; trên bản đồ chỉ hi�
 - 6 vị trí trên mỗi võ hồn: **đầu, thân, tay trái, tay phải, chân trái, chân phải**. Hồn cốt rơi đúng một vị trí và **chỉ gắn vào ô cùng vị trí**.
 - **Đầu và hai tay** cho kỹ năng **chủ động** (phím Z / X / C); **thân và hai chân** cho kỹ năng **bị động** (tốc chạy, công, chí mạng, giảm sát thương, hút máu, kháng trạng thái…). Kỹ năng theo **loài hồn thú gốc**, mạnh theo số năm của hồn cốt. Chỉ võ hồn đang ra trận dùng được hồn cốt gắn trên nó.
 - **Gắn:** túi đồ → hồn cốt → "Gắn…", hoặc mục "Hồn cốt" ở bảng đội hình (kéo thả được). Ngoài giao chiến. Đồ đang gắn không chiếm ô túi và **không bao giờ mất**; muốn chuyển sang võ hồn khác thì tháo trước.
-- **Cường hóa:** nút "Cường hóa…" (túi đồ hoặc ô đang gắn) hoặc Thợ rèn. Miễn phí, ở đâu cũng được (ngoài giao chiến). Chọn hồn cốt dư làm **nguyên liệu**: nguyên liệu bị tiêu hao, **không bao giờ thất bại**. Hồn cốt nguyên liệu càng già và **cùng vị trí** thì càng nhiều điểm. Mỗi mốc cường hóa nâng kỹ năng của hồn cốt và thêm một dòng chỉ số phụ ngẫu nhiên theo vị trí (mốc cuối là đủ dòng; hồn cốt đã qua mốc từ trước được bù dòng khi vào game). Bảng xem trước ghi rõ cấp sẽ đạt, mốc kế tiếp và số hồn cốt sẽ mất.
+- **Cường hóa:** nút "Cường hóa…" (túi đồ hoặc ô đang gắn) hoặc Thợ rèn (ngoài giao chiến), **tốn phí Hồn Tệ** và chọn hồn cốt dư làm **nguyên liệu**: nguyên liệu bị tiêu hao, **không bao giờ thất bại**. Hồn cốt nguyên liệu càng già và **cùng vị trí** thì càng nhiều điểm. Mỗi mốc cường hóa nâng kỹ năng của hồn cốt và thêm một dòng chỉ số phụ ngẫu nhiên theo vị trí (mốc cuối là đủ dòng). Bảng xem trước ghi rõ phí Hồn Tệ, cấp sẽ đạt, mốc kế tiếp và số hồn cốt sẽ mất.
 
 ## 8. Hồn hạch
 - 6 ô trên mỗi võ hồn, **ô nào cũng gắn được mọi hồn hạch**. Mỗi viên có **sao 1–6**, thuộc một **bộ**, có 1 chỉ số chính và vài dòng phụ ngẫu nhiên (sao càng cao càng nhiều dòng).
 - **Hiệu ứng bộ:** 2 viên cùng bộ được hiệu ứng 2 món, 4 viên được thêm hiệu ứng 4 món (ghép 4 + 2 hoặc 2 + 2 + 2). Chỉ tính trên **võ hồn đang ra trận**. Các bộ đi theo lưu phái: Phượng Hoàng (Thiêu đốt), Bá Vương Long (Cảm điện), Xà Hoàng (Trúng độc), Hạo Thiên (Chấn động), Thất Sát (Phá giáp), Linh Miêu (Mẫn công), Lam Ngân (Khống chế), Lưu Ly (Phụ trợ), Tiên Cơ. Chi tiết hiệu ứng xem trong ô hồn hạch.
 - Mỗi bản đồ săn rơi phần lớn hồn hạch của vài bộ đặc trưng; **tinh anh chắc chắn rơi 1 hồn hạch**.
-- **Gắn** như hồn cốt (nút "Gắn…" hoặc mục "Hồn hạch", kéo thả). **Nâng cấp** ("Nâng cấp…" hoặc Thợ rèn "Nâng cấp hồn hạch"): miễn phí, tiêu hao hồn hạch dư, không thất bại; cùng bộ được thêm điểm; cứ vài cấp thêm hoặc tăng một dòng phụ.
+- **Gắn** như hồn cốt (nút "Gắn…" hoặc mục "Hồn hạch", kéo thả). **Nâng cấp** ("Nâng cấp…" hoặc Thợ rèn "Nâng cấp hồn hạch"): **tốn phí Hồn Tệ** và tiêu hao hồn hạch dư, không thất bại; cùng bộ được thêm điểm; cứ vài cấp thêm hoặc tăng một dòng phụ. Cũng có thể **Đổi bộ hồn hạch** ở Thợ rèn.
 
 > Hồn hạch sao thấp và hồn cốt dư là **nguyên liệu**, đừng vội bán hết. Ngưỡng nâng cấp hồn hạch giống nhau cho mọi sao, nên dồn điểm vào viên sao cao, đúng bộ.
 
@@ -189,7 +188,7 @@ Cấp đề xuất của từng bản đồ xem ở **bản đồ thế giới (
 
 ## 12. Đi lại: cổng, truyền tống trận, kênh
 - **Cổng:** đứng trên cổng, nhấn F (hoặc nút "Đi" / "Lên thuyền" trong hộp). Niệm một lúc; bị đánh hoặc bước ra là hủy.
-- **Truyền tống trận** (vòng phù văn lam ngọc ở thành, trại cổng và giữa bản đồ săn): **bước lên lần đầu là mở khóa** cho tài khoản. Đứng trên trận nhấn F (hoặc chạm vào trận) để mở bản đồ thế giới, chọn trận đích đã mở rồi niệm để dịch chuyển; có phí Hồn Tệ ghi ngay trên bảng. Không dùng được khi đang giao chiến. Đi tới đâu nhớ dẫm lên trận ở đó.
+- **Truyền tống trận** (vòng phù văn lam ngọc ở thành, trại cổng và giữa bản đồ săn): **bước lên lần đầu là mở khóa** cho tài khoản. Đứng trên trận nhấn F để mở bản đồ thế giới và dịch chuyển tới trận đích đã mở (có phí Hồn Tệ). Ngoài ra có thể mở bản đồ thế giới (**M**) để **dịch chuyển từ xa** (tốn phụ phí và có hồi chiêu; riêng **Lõi Tinh Đấu** cấm dịch chuyển từ xa). Không dùng được khi đang giao chiến. Đi tới đâu nhớ dẫm lên trận ở đó.
 - **Hồi Thành Phù** (thương nhân bán): dùng trong túi để niệm về thành gần nhất.
 - **Kênh:** mỗi bản đồ chia thành nhiều kênh; chỉ người cùng kênh mới thấy nhau. Nút **"Kênh N"** ở góc bản đồ nhỏ mở danh sách kênh; đổi kênh khi ngoài giao chiến, giữ nguyên vị trí. Vào game / đi cổng thì tự vào kênh có đồng đội tổ đội nếu còn chỗ.
 - Thoát game thì lần sau vào lại đúng chỗ cũ (riêng thoát ở Lõi Tinh Đấu thì vào lại ở bến bờ hồ Tinh Đấu Nội địa).

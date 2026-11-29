@@ -1,6 +1,6 @@
 # Danh Hiệu
 
-Danh hiệu là dòng chữ + bảng treo **nổi bật, rực rỡ** đứng trên đầu hồn sư, để **trưng bày** thành tích. Hiện chỉ có danh hiệu theo cấp (`TITLES` / `titleOf(level)` ở `shared/data.ts`, 10 bậc, mỗi 10 cấp, Hồn Sĩ → Phong Hào Đấu La), client vẽ bằng một dòng chữ Phaser vàng (`GameScene.ts`); tự săn thì chữ lục kèm "Tự động". Tài liệu này là thiết kế + lộ trình (epic #1766); **giai đoạn 0 chỉ là tài liệu**, chưa có code. Số liệu nằm ở `shared/data.ts` (tên hằng trong dấu `code` đã có trong code; tên *(đề xuất)* viết không dấu `code` vì chưa tồn tại), tài liệu không chép số.
+Danh hiệu là dòng chữ + bảng treo **nổi bật, rực rỡ** đứng trên đầu hồn sư, để **trưng bày** thành tích. **Trạng thái hiện hành (P1–P6 đã hoàn tất):** server (`TITLE_DEFS`, `042_danh_hieu.sql`, `043_danh_hieu_nguon.sql`, tin `title`, `grantTitle`, `PlayerState.titleId`), nguồn mở khoá (cấp, thành tựu, xếp hạng tuần, server-first boss), màn client `titleScreen.ts`, bảng treo `titlePlate.ts` kèm ảnh thật (`danh-hieu-import.mjs`), bot nhóm `danhhieu` và soát chống gian lận (`docs/tech/soat-gian-lan-danh-hieu.md`). Số liệu nằm ở `shared/data.ts`, tài liệu không chép số.
 
 ## 5.25 Danh Hiệu
 
