@@ -1,0 +1,20 @@
+Rừng Săn Hồn Online
+Copyright 2026 An Nguyen và những người đóng góp: tthoadev, vanquang0901, Kouro2510
+
+Repo này và game dựng từ nó có các phần theo điều khoản khác nhau.
+
+1. Mã nguồn theo Apache License, Version 2.0, nguyên văn ở file LICENSE. Đó là mọi file trong repo, trừ phần 2, 3 và 4.
+
+2. Hình ảnh, âm thanh, nhạc và lời văn cho người chơi (tên, mô tả, lời thoại) không thuộc giấy phép này, dù nằm ở art/,
+   shared/assets/, docs/, client/ hay trong mã nguồn:
+   - phần dự án tự làm: bảo lưu mọi quyền;
+   - phần lấy từ bên ngoài (LPC, OpenGameArt, font, gói âm thanh…): theo giấy phép riêng của từng file, ghi ở
+     art/CREDITS.md. Có file theo CC-BY-SA, GPL hoặc CC-BY-NC, trong đó CC-BY-NC cấm dùng cho mục đích thương mại.
+
+3. Công cụ và skill của người khác giữ giấy phép riêng, ghi cạnh từng phần. Trong tools/external/, spine-animation-ai theo
+   PolyForm Noncommercial 1.0.0 (chỉ dùng phi thương mại), bốn công cụ còn lại theo MIT. Các gói npm cũng giữ giấy phép
+   riêng.
+
+4. Đây là game người hâm mộ làm, phi thương mại, lấy bối cảnh Đấu La Đại Lục, không liên kết với tác giả hay nhà phát hành
+   của truyện. Tên, nhân vật, võ hồn, địa danh và cốt truyện của truyện thuộc về chủ sở hữu của chúng. Giấy phép này không
+   cấp quyền gì với những phần đó.

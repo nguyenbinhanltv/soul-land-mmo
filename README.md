@@ -113,6 +113,8 @@ npm run bot:local -- --only bag --pg        # lưu PostgreSQL: database riêng, 
 
 ## Mỹ thuật và giấy phép
 
+**Mã nguồn** theo [giấy phép Apache 2.0](LICENSE). Hình ảnh, âm thanh, nhạc, lời văn của game và công cụ của người khác không thuộc giấy phép này; [NOTICE](NOTICE) ghi phạm vi từng phần.
+
 Quy tắc hình (isometric, cỡ khung, phong cách, bảng màu) ở `docs/art/quy-cach-isometric.md`, quy cách chi tiết (sheet, key, thư mục) ở `tools/assets/README.md`, cách làm ảnh ở skill `.claude/skills/asset-gen`.
 Nguồn ảnh: **ComfyUI** tự host và **Gemini** (công cụ AI, dùng theo điều khoản của từng dịch vụ), **LPC** (Universal LPC Spritesheet Character Generator,
 chỉ cho NPC phụ và dân thường; thú LPC làm hình tạm cho hồn thú thường) và ảnh vẽ tay. Font: Galmuri (giao diện) và Be Vietnam Pro (OFL).

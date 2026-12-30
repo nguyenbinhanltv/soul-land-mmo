@@ -14,6 +14,7 @@ Thêm quyết định mới: cộng mã `Q` kế tiếp ở cuối bảng đúng
 | Q04 | 2026-10-21 (g) | Không dùng sprite, ảnh cắt hay hình vẽ lại sát nét từ game thương mại, phim, truyện tranh chính thức; chỉ tham khảo ý tưởng | — | `docs/art/nguon-giay-phep.md` |
 | Q05 | 2026-10-22 | Asset ngoài được dùng **mọi giấy phép đã biết** (CC0, CC-BY, CC-BY-SA, OGA-BY, CC-BY-NC, GPL, OFL) vì fan game phi thương mại; ghi từng file ở `art/CREDITS.md`, gắn cờ SA / GPL / NC; không dùng asset không rõ giấy phép | 46d06fcf, #186 | `docs/art/nguon-giay-phep.md` |
 | Q33 | 2026-10-21 (g) | Luật tài liệu: `GAME_DESIGN.md` mô tả luật hiện hành, không viết nhật ký; số cân bằng chỉ ở `shared/data.ts`, tài liệu trỏ tên hằng | #72 | `CLAUDE.md`, `GAME_DESIGN.md` |
+| Q63 | 2026-12-30 | **Mã nguồn theo Apache License 2.0** (chủ repo; ba người đóng góp tthoadev, vanquang0901, Kouro2510 đã đồng ý, theo lời chủ repo): chỉ mã nguồn; hình ảnh, âm thanh, nhạc, lời văn, công cụ ngoài và phần thuộc truyện gốc không thuộc giấy phép này | — | `LICENSE`, `NOTICE` |
 
 ## Luật chơi
 
