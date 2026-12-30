@@ -72,7 +72,7 @@ Start with `README.md` (setup, in Vietnamese), then `GAME_DESIGN.md`. A player g
 - Player and NPC sprites use layers from the **Universal LPC Spritesheet Character Generator**. UI and effects art comes from AI-assisted pixel pipelines, hand editing and code, with pixel post-processing. Sprites or redrawn art from commercial games, anime or comics are never used.
 - Sound: CC0 / royalty-free only, no AI audio; background music is composed in code.
 - Every external asset has a line in `art/CREDITS.md` (author, source URL, license, file, edits). Attribution for CC-BY / SA assets is shown in the in-game credits screen. Some license-restricted packs live in a separate private asset store; the public repo keeps manifests and credits only. Details: `docs/art/nguon-giay-phep.md`.
-- The repository has no top-level `LICENSE` file. Treat the code as all rights reserved unless the owner says otherwise, and ask before reusing it.
+- The source code is under the Apache License 2.0 (`LICENSE`). Art, sound, music, game texts, third-party tools and the names and story of the original novel are not covered; `NOTICE` lists the terms of each part. Some assets and one bundled tool (`tools/external/spine-animation-ai`) are for non-commercial use only.
 
 ## Contributing
 
